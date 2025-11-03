@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI智能旅行规划助手 - 原型图</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Noto Serif", "SF Pro Text", -apple-system, BlinkMacSystemFont, serif;
+      background: #f7f4ef;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .prototype-container {
+      background: #fff9f2;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      max-width: 1200px;
+      overflow: hidden;
+      border: 1px solid #e8e1d9;
+    }
+
+    .prototype-header {
+      background: #e8d8c3;
+      color: #4a4a4a;
+      padding: 40px 30px;
+      text-align: center;
+      border-bottom: 2px solid #e8e1d9;
+      position: relative;
+    }
+
+    .prototype-header::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80%;
+      height: 8px;
+      background: repeating-linear-gradient(90deg,
+          #d4c5b1 0px, #d4c5b1 6px,
+          transparent 6px, transparent 12px);
+    }
+
+    .prototype-header h1 {
+      font-size: 28px;
+      margin-bottom: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .prototype-header p {
+      font-size: 15px;
+      color: #666;
+      line-height: 1.6;
+    }
+
+    .page-navigation {
+      background: #fff9f2;
+      padding: 25px 30px;
+      border-bottom: 1px solid #e8e1d9;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+      position: relative;
+    }
+
+    .nav-btn {
+      padding: 8px 20px;
+      background: transparent;
+      border: 1px solid #d4c5b1;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 14px;
+      color: #806f5c;
+      font-weight: 500;
+      position: relative;
+    }
+
+    .nav-btn::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 8px;
+      background: #d4c5b1;
+      border-radius: 50%;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      background: #f5ede3;
+      color: #4a4a4a;
+      border-color: #c0aa91;
+    }
+
+    .nav-btn.active::before {
+      opacity: 1;
+    }
+
+    .page-content {
+      padding: 40px;
+      min-height: 600px;
+      background-color: #fff9f2;
+    }
+
+    .page {
+      display: none;
+      padding: 20px;
+      background: rgba(255, 249, 242, 0.9);
+      border: 1px solid #e8d8c3;
+      border-radius: 4px;
+      margin: 20px;
+    }
+
+    .page.active {
+      display: block;
+      animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .screen-mockup {
+      background: #fff9f2;
+      background-image: linear-gradient(rgba(232, 225, 217, 0.3) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(232, 225, 217, 0.3) 1px, transparent 1px);
+      background-size: 20px 20px;
+      background-position: center center;
+      border: 1px solid #e8d8c3;
+      border-radius: 6px;
+      padding: 30px;
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    .screen-mockup::before {
+      content: '';
+      position: absolute;
+      top: 10px;
+      left: -15px;
+      width: 30px;
+      height: 8px;
+      background: repeating-linear-gradient(90deg,
+          #d4c5b1 0px, #d4c5b1 6px,
+          transparent 6px, transparent 12px);
+      transform: rotate(90deg);
+    }
+
+    .screen-title {
+      font-size: 22px;
+      color: #4a4a4a;
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #e8d8c3;
+      text-align: left;
+      font-weight: normal;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .screen-description {
+      background: #f5ede3;
+      padding: 15px;
+      border-radius: 4px;
+      margin-bottom: 25px;
+      color: #806f5c;
+      font-size: 14px;
+      border-left: 3px solid #d4c5b1;
+    }
+
+    /* 组件样式 */
+    .mock-input {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid #d4c5b1;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      font-size: 14px;
+      background: #fff9f2;
+      color: #4a4a4a;
+    }
+
+    .mock-input:focus {
+      outline: none;
+      border-color: #c0aa91;
+      background: #fff;
+    }
+
+    .mock-button {
+      padding: 12px 25px;
+      background: #e8d8c3;
+      color: #4a4a4a;
+      border: 1px solid #d4c5b1;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .mock-button::after {
+      content: '';
+      position: absolute;
+      bottom: -3px;
+      right: -3px;
+      width: 100%;
+      height: 100%;
+      background: #f5ede3;
+      border: 1px solid #d4c5b1;
+      border-radius: 4px;
+      z-index: -1;
+      transition: all 0.2s;
+    }
+
+    .mock-button:hover {
+      background: #f5ede3;
+      transform: translate(2px, 2px);
+    }
+
+    .mock-button:hover::after {
+      transform: translate(-2px, -2px);
+    }
+
+    .mock-button.secondary {
+      background: #f5ede3;
+      border-color: #e8d8c3;
+    }
+
+    .mock-button.secondary:hover {
+      background: #fff9f2;
+    }
+
+    .mock-card {
+      background: #fff;
+      border: 1px solid #e8d8c3;
+      border-radius: 4px;
+      padding: 20px;
+      margin-bottom: 15px;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .mock-card::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 10px;
+      width: 20px;
+      height: 8px;
+      background: repeating-linear-gradient(90deg,
+          #d4c5b1 0px, #d4c5b1 4px,
+          transparent 4px, transparent 8px);
+    }
+
+    .mock-card:hover {
+      background: #fff9f2;
+    }
+
+    .voice-button {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: #f5ede3;
+      border: 2px solid #d4c5b1;
+      color: #4a4a4a;
+      font-size: 40px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin: 30px auto;
+      display: block;
+      position: relative;
+    }
+
+    .voice-button::after {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: -8px;
+      right: -8px;
+      bottom: -8px;
+      border: 1px dashed #d4c5b1;
+      border-radius: 50%;
+      animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .voice-button:hover {
+      background: #fff9f2;
+      transform: scale(1.05);
+    }
+
+    .map-mockup {
+      width: 100%;
+      height: 400px;
+      background: #f5ede3;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #806f5c;
+      font-size: 16px;
+      border: 1px dashed #d4c5b1;
+      margin: 20px 0;
+      position: relative;
+    }
+
+    .map-mockup::before {
+      content: '';
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 40px;
+      height: 40px;
+      background:
+        linear-gradient(45deg, transparent 48%, #d4c5b1 48%, #d4c5b1 52%, transparent 52%),
+        linear-gradient(-45deg, transparent 48%, #d4c5b1 48%, #d4c5b1 52%, transparent 52%);
+      opacity: 0.5;
+    }
+
+    .marker {
+      display: inline-block;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      margin: 5px;
+    }
+
+    .marker.hotel {
+      background: #4A90E2;
+    }
+
+    .marker.restaurant {
+      background: #FF6B6B;
+    }
+
+    .marker.attraction {
+      background: #FFD700;
+    }
+
+    .marker.transport {
+      background: #50C878;
+    }
+
+    .cost-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .cost-item {
+      background: #fff9f2;
+      color: #4a4a4a;
+      padding: 20px;
+      border-radius: 4px;
+      text-align: center;
+      border: 1px solid #e8d8c3;
+      position: relative;
+    }
+
+    .cost-item::before {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 30px;
+      height: 8px;
+      background: repeating-linear-gradient(90deg,
+          #d4c5b1 0px, #d4c5b1 4px,
+          transparent 4px, transparent 8px);
+    }
+
+    .cost-item h3 {
+      font-size: 14px;
+      color: #806f5c;
+      margin-bottom: 10px;
+      font-weight: normal;
+    }
+
+    .cost-item .amount {
+      font-size: 24px;
+      font-weight: 600;
+      color: #4a4a4a;
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: 40px;
+      margin: 20px 0;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: #d4c5b1;
+      background-image: repeating-linear-gradient(0deg,
+          #d4c5b1 0px, #d4c5b1 4px,
+          transparent 4px, transparent 8px);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 30px;
+      background: #fff9f2;
+      padding: 20px;
+      border-radius: 4px;
+      border: 1px solid #e8d8c3;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -33px;
+      top: 20px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #fff9f2;
+      border: 2px solid #d4c5b1;
+    }
+
+    .timeline-item::after {
+      content: '';
+      position: absolute;
+      left: -29px;
+      top: 24px;
+      width: 20px;
+      height: 1px;
+      background: #d4c5b1;
+      background-image: repeating-linear-gradient(90deg,
+          #d4c5b1 0px, #d4c5b1 4px,
+          transparent 4px, transparent 8px);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin: 20px 0;
+    }
+
+    .api-key-section {
+      background: #fff3cd;
+      border: 2px solid #ffc107;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+
+    .api-key-section h3 {
+      color: #856404;
+      margin-bottom: 15px;
+    }
+
+    .flex-row {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .stat-card {
+      background: #fff9f2;
+      color: #4a4a4a;
+      padding: 25px;
+      border-radius: 4px;
+      text-align: center;
+      flex: 1;
+      border: 1px solid #e8d8c3;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: repeating-linear-gradient(90deg,
+          #d4c5b1 0px, #d4c5b1 8px,
+          transparent 8px, transparent 16px);
+    }
+
+    .stat-card h2 {
+      font-size: 36px;
+      margin-bottom: 8px;
+      color: #4a4a4a;
+      font-weight: 600;
+    }
+
+    .stat-card p {
+      color: #806f5c;
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .page-content {
+        padding: 20px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cost-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="prototype-container">
+    <div class="prototype-header">
+      <h1>🌍 AI智能旅行规划助手</h1>
+      <p>原型设计 v1.0 - 交互式页面原型</p>
+    </div>
+
+    <div class="page-navigation">
+      <button class="nav-btn active" onclick="showPage('login')">登录注册</button>
+      <button class="nav-btn" onclick="showPage('dashboard')">首页仪表板</button>
+      <button class="nav-btn" onclick="showPage('create')">创建行程</button>
+      <button class="nav-btn" onclick="showPage('itinerary')">行程详情</button>
+      <button class="nav-btn" onclick="showPage('budget')">费用管理</button>
+      <button class="nav-btn" onclick="showPage('settings')">设置页面</button>
+    </div>
+
+    <div class="page-content">
+      <!-- 页面1: 登录注册 -->
+      <div id="login" class="page active">
+        <div class="screen-mockup">
+          <h2 class="screen-title">🔐 登录/注册页面</h2>
+          <div class="screen-description">
+            <strong>功能说明：</strong> 用户首次访问需要注册账户，使用邮箱和密码进行登录
+          </div>
+
+          <div style="max-width: 500px; margin: 0 auto;">
+            <h3 style="text-align: center; margin-bottom: 30px; color: #667eea;">欢迎使用AI旅行规划助手</h3>
+
+            <input type="email" class="mock-input" placeholder="📧 邮箱地址" />
+            <input type="password" class="mock-input" placeholder="🔒 密码（至少8位，含大小写字母和数字）" />
+
+            <button class="mock-button" style="width: 100%; margin-bottom: 15px;">登录</button>
+
+            <div style="text-align: center; margin-top: 20px; color: #666;">
+              还没有账户？<a href="#" style="color: #667eea; text-decoration: none; font-weight: bold;">立即注册</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 页面2: 首页仪表板 -->
+      <div id="dashboard" class="page">
+        <div class="screen-mockup">
+          <h2 class="screen-title">🏠 首页仪表板</h2>
+          <div class="screen-description">
+            <strong>功能说明：</strong> 用户登录后的主页，显示当前旅行计划、快速操作入口、往期旅行记录
+          </div>
+
+          <div style="margin-bottom: 30px;">
+            <h3 style="color: #333; margin-bottom: 15px;">👋 你好，张三！</h3>
+            <button class="mock-button" style="font-size: 18px;">✨ 创建新的旅行计划</button>
+          </div>
+
+          <div
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px;">
+            <div class="stat-card">
+              <h2>3</h2>
+              <p>计划中的旅行</p>
+            </div>
+            <div class="stat-card">
+              <h2>12</h2>
+              <p>已完成的旅行</p>
+            </div>
+            <div class="stat-card">
+              <h2>¥45,680</h2>
+              <p>累计旅行花费</p>
+            </div>
+          </div>
+
+          <h3 style="margin: 30px 0 15px; color: #333;">📅 当前旅行计划</h3>
+
+          <div class="mock-card">
+            <div class="flex-row">
+              <div style="flex: 1;">
+                <h3 style="color: #667eea; margin-bottom: 10px;">🗾 日本东京5日游</h3>
+                <p style="color: #666; margin-bottom: 5px;">📅 2025-12-01 至 2025-12-05</p>
+                <p style="color: #666;">💰 预算：¥10,000 | 👥 2人</p>
+              </div>
+              <button class="mock-button">查看详情</button>
+            </div>
+          </div>
+
+          <div class="mock-card">
+            <div class="flex-row">
+              <div style="flex: 1;">
+                <h3 style="color: #667eea; margin-bottom: 10px;">🏔️ 成都-九寨沟7日游</h3>
+                <p style="color: #666; margin-bottom: 5px;">📅 2025-11-15 至 2025-11-21</p>
+                <p style="color: #666;">💰 预算：¥8,000 | 👥 4人</p>
+              </div>
+              <button class="mock-button">查看详情</button>
+            </div>
+          </div>
+
+          <h3 style="margin: 30px 0 15px; color: #333;">🎉 往期精彩回忆</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <div class="mock-card" style="text-align: center;">
+              <div
+                style="width: 100%; height: 150px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 8px; margin-bottom: 10px;">
+              </div>
+              <h4>上海迪士尼</h4>
+              <p style="color: #999; font-size: 12px;">2025-10-01</p>
+            </div>
+            <div class="mock-card" style="text-align: center;">
+              <div
+                style="width: 100%; height: 150px; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); border-radius: 8px; margin-bottom: 10px;">
+              </div>
+              <h4>三亚海滩</h4>
+              <p style="color: #999; font-size: 12px;">2025-08-15</p>
+            </div>
+            <div class="mock-card" style="text-align: center;">
+              <div
+                style="width: 100%; height: 150px; background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); border-radius: 8px; margin-bottom: 10px;">
+              </div>
+              <h4>桂林山水</h4>
+              <p style="color: #999; font-size: 12px;">2025-06-20</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 页面3: 创建行程 -->
+      <div id="create" class="page">
+        <div class="screen-mockup">
+          <h2 class="screen-title">✨ 创建旅行行程</h2>
+          <div class="screen-description">
+            <strong>功能说明：</strong> 支持语音输入（主要方式）和表单输入，用户通过自然语言描述旅行需求，AI自动生成个性化行程
+          </div>
+
+          <div style="text-align: center; margin: 40px 0;">
+            <h3 style="color: #333; margin-bottom: 20px;">请描述您的旅行需求</h3>
+            <button class="voice-button">🎤</button>
+            <p style="color: #999; margin-top: 15px;">点击麦克风开始语音输入</p>
+            <p style="color: #667eea; margin-top: 10px; font-size: 14px;">
+              示例："我想去日本，5天，预算1万元，喜欢美食和动漫，带孩子"
+            </p>
+          </div>
+
+          <div style="max-width: 800px; margin: 0 auto; background: #f8f9fa; padding: 20px; border-radius: 12px;">
+            <div
+              style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; min-height: 100px; border: 2px dashed #dee2e6;">
+              <p style="color: #999; text-align: center; padding: 30px 0;">语音识别结果将显示在这里...</p>
+            </div>
+            <button class="mock-button" style="width: 100%;">🤖 生成行程方案</button>
+          </div>
+
+          <div style="text-align: center; margin: 30px 0;">
+            <p style="color: #999;">或</p>
+          </div>
+
+          <h3 style="text-align: center; margin-bottom: 20px; color: #333;">表单填写方式</h3>
+          <div class="form-grid" style="max-width: 900px; margin: 0 auto;">
+            <div>
+              <label style="display: block; margin-bottom: 8px; color: #666; font-weight: 500;">🎯 目的地 *</label>
+              <input type="text" class="mock-input" placeholder="例如：日本东京" />
+            </div>
+            <div>
+              <label style="display: block; margin-bottom: 8px; color: #666; font-weight: 500;">📅 出行日期 *</label>
+              <input type="date" class="mock-input" />
+            </div>
+            <div>
+              <label style="display: block; margin-bottom: 8px; color: #666; font-weight: 500;">⏰ 出行天数 *</label>
+              <input type="number" class="mock-input" placeholder="例如：5" />
+            </div>
+            <div>
+              <label style="display: block; margin-bottom: 8px; color: #666; font-weight: 500;">💰 旅行预算 *</label>
+              <input type="number" class="mock-input" placeholder="例如：10000" />
+            </div>
+            <div>
+              <label style="display: block; margin-bottom: 8px; color: #666; font-weight: 500;">👥 同行人数 *</label>
+              <input type="number" class="mock-input" placeholder="例如：2" />
+            </div>
+            <div>
+              <label style="display: block; margin-bottom: 8px; color: #666; font-weight: 500;">🎨 旅行偏好</label>
+              <select class="mock-input">
+                <option>美食</option>
+                <option>文化</option>
+                <option>动漫</option>
+                <option>户外</option>
+                <option>购物</option>
+              </select>
+            </div>
+          </div>
+          <div style="text-align: center; margin-top: 30px;">
+            <button class="mock-button" style="padding: 15px 60px; font-size: 18px;">🚀 开始规划</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 页面4: 行程详情 -->
+      <div id="itinerary" class="page">
+        <div class="screen-mockup">
+          <h2 class="screen-title">🗺️ 行程详情 - 日本东京5日游</h2>
+          <div class="screen-description">
+            <strong>功能说明：</strong> 地图为中心的行程展示，按天展示旅游路线。显示所选日期的节点（景点🎫、餐厅🍽️、酒店🏨、交通🚕），支持点击查看详情、跳转高德地图和导航
+          </div>
+
+          <div style="display: flex; gap: 20px; margin-bottom: 20px; flex-wrap: wrap;">
+            <button class="mock-button">🗺️ 地图视图</button>
+            <button class="mock-button secondary">📋 列表视图</button>
+            <button class="mock-button secondary">📤 导出行程</button>
+            <button class="mock-button secondary">🔗 分享</button>
+          </div>
+
+          <h3 style="margin-bottom: 15px; color: #333;">📅 选择日期查看路线</h3>
+          <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+            <button class="mock-button" style="padding: 10px 20px; font-size: 14px;" onclick="alert('切换到Day 1地图视图')">Day
+              1 (12-01)</button>
+            <button class="mock-button secondary" style="padding: 10px 20px; font-size: 14px;"
+              onclick="alert('切换到Day 2地图视图')">Day 2 (12-02)</button>
+            <button class="mock-button secondary" style="padding: 10px 20px; font-size: 14px;"
+              onclick="alert('切换到Day 3地图视图')">Day 3 (12-03)</button>
+            <button class="mock-button secondary" style="padding: 10px 20px; font-size: 14px;"
+              onclick="alert('切换到Day 4地图视图')">Day 4 (12-04)</button>
+            <button class="mock-button secondary" style="padding: 10px 20px; font-size: 14px;"
+              onclick="alert('切换到Day 5地图视图')">Day 5 (12-05)</button>
+            <button class="mock-button secondary" style="padding: 10px 20px; font-size: 14px; background: #43e97b;"
+              onclick="alert('显示全部5天的路线')">📍 全部</button>
+          </div>
+
+          <div class="map-mockup" style="position: relative;">
+            <div style="text-align: center;">
+              <p style="font-size: 20px; margin-bottom: 10px;">📍 高德地图视图 - Day 1 路线</p>
+              <p style="font-size: 14px; color: #667eea; margin-bottom: 15px;">2025-12-01 | 抵达与适应</p>
+              <div style="margin: 20px 0;">
+                <div style="display: inline-flex; gap: 20px; flex-wrap: wrap; justify-content: center;">
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="marker hotel"></span>
+                    <span>酒店</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="marker restaurant"></span>
+                    <span>餐厅</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="marker attraction"></span>
+                    <span>景点</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="marker transport"></span>
+                    <span>交通</span>
+                  </div>
+                </div>
+              </div>
+              <p style="color: #999; font-size: 14px;">地图上显示当日所有景点、餐厅、酒店位置标记及路线</p>
+              <p style="color: #999; font-size: 14px;">点击标记查看详细信息，点击"在高德地图中打开"跳转导航</p>
+
+              <!-- 模拟地图上的标记点击弹窗 -->
+              <div
+                style="position: absolute; top: 120px; right: 30px; background: white; border: 2px solid #667eea; border-radius: 12px; padding: 15px; width: 250px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); text-align: left;">
+                <h4 style="color: #667eea; margin-bottom: 10px;">🏨 新宿王子大饭店</h4>
+                <p style="font-size: 12px; color: #666; margin-bottom: 8px;">⭐ 4.5 | 酒店</p>
+                <p style="font-size: 12px; color: #666; margin-bottom: 8px;">📍 东京都新宿区</p>
+                <p style="font-size: 12px; color: #666; margin-bottom: 12px;">💰 ¥500/晚</p>
+                <a href="https://uri.amap.com/marker?position=139.7035,35.6938&name=新宿王子大饭店" target="_blank"
+                  style="display: inline-block; width: 100%; text-align: center; padding: 8px; background: #50c878; color: white; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: bold;">📍
+                  在高德地图中打开</a>
+              </div>
+            </div>
+          </div>
+
+          <h3 style="margin: 30px 0 15px; color: #333;">📅 每日行程安排</h3>
+
+          <div class="timeline">
+            <div class="timeline-item">
+              <h4 style="color: #667eea; margin-bottom: 10px;">Day 1 - 2025-12-01 | 抵达与适应</h4>
+
+              <div style="margin: 15px 0;">
+                <p style="font-weight: bold; color: #333; margin-bottom: 8px;">🚕 14:00-15:30 机场到酒店</p>
+                <p style="color: #666; font-size: 14px;">成田国际机场 → 新宿酒店</p>
+                <p style="color: #666; font-size: 14px;">交通：机场快线 | 费用：¥100</p>
+              </div>
+
+              <div style="margin: 15px 0; background: #f8f9fa; padding: 12px; border-radius: 8px;">
+                <p style="font-weight: bold; color: #333; margin-bottom: 8px;">🏨 入住酒店</p>
+                <p style="color: #666; font-size: 14px;">新宿王子大饭店 ⭐4.5</p>
+                <p style="color: #666; font-size: 14px;">地址：东京都新宿区 | 价格：¥500/晚</p>
+                <a href="https://uri.amap.com/marker?position=139.7035,35.6938&name=新宿王子大饭店" target="_blank"
+                  style="display: inline-block; margin-top: 8px; padding: 6px 12px; background: #50c878; color: white; border-radius: 6px; text-decoration: none; font-size: 12px;">📍
+                  在高德地图中打开</a>
+              </div>
+
+              <div style="margin: 15px 0; background: #f8f9fa; padding: 12px; border-radius: 8px;">
+                <p style="font-weight: bold; color: #333; margin-bottom: 8px;">🍽️ 18:00-19:30 晚餐</p>
+                <p style="color: #666; font-size: 14px;">一兰拉面（新宿店）⭐4.6</p>
+                <p style="color: #666; font-size: 14px;">美食类型：日式拉面 | 人均：¥100</p>
+                <a href="https://uri.amap.com/marker?position=139.7017,35.6938&name=一兰拉面新宿店" target="_blank"
+                  style="display: inline-block; margin-top: 8px; padding: 6px 12px; background: #50c878; color: white; border-radius: 6px; text-decoration: none; font-size: 12px;">📍
+                  在高德地图中打开</a>
+              </div>
+
+              <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e9ecef;">
+                <p style="color: #667eea; font-weight: bold;">当日费用：¥600</p>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <h4 style="color: #667eea; margin-bottom: 10px;">Day 2 - 2025-12-02 | 东京市区游览</h4>
+
+              <div style="margin: 15px 0; background: #f8f9fa; padding: 12px; border-radius: 8px;">
+                <p style="font-weight: bold; color: #333; margin-bottom: 8px;">🎫 09:00-12:00 浅草寺</p>
+                <p style="color: #666; font-size: 14px;">东京最古老的寺庙 ⭐4.7</p>
+                <p style="color: #666; font-size: 14px;">门票：免费 | 游览时长：2小时</p>
+                <a href="https://uri.amap.com/marker?position=139.7967,35.7148&name=浅草寺" target="_blank"
+                  style="display: inline-block; margin-top: 8px; padding: 6px 12px; background: #50c878; color: white; border-radius: 6px; text-decoration: none; font-size: 12px;">📍
+                  在高德地图中打开</a>
+              </div>
+
+              <div style="margin: 15px 0; background: #f8f9fa; padding: 12px; border-radius: 8px;">
+                <p style="font-weight: bold; color: #333; margin-bottom: 8px;">🍽️ 12:30-14:00 午餐</p>
+                <p style="color: #666; font-size: 14px;">筑地市场寿司大 ⭐4.8</p>
+                <p style="color: #666; font-size: 14px;">美食类型：寿司 | 人均：¥200</p>
+                <a href="https://uri.amap.com/marker?position=139.7671,35.6654&name=筑地市场寿司大" target="_blank"
+                  style="display: inline-block; margin-top: 8px; padding: 6px 12px; background: #50c878; color: white; border-radius: 6px; text-decoration: none; font-size: 12px;">📍
+                  在高德地图中打开</a>
+              </div>
+
+              <div style="margin: 15px 0; background: #f8f9fa; padding: 12px; border-radius: 8px;">
+                <p style="font-weight: bold; color: #333; margin-bottom: 8px;">🎫 15:00-18:00 东京塔</p>
+                <p style="color: #666; font-size: 14px;">东京地标建筑 ⭐4.6</p>
+                <p style="color: #666; font-size: 14px;">门票：¥150 | 游览时长：2小时</p>
+                <a href="https://uri.amap.com/marker?position=139.7454,35.6586&name=东京塔" target="_blank"
+                  style="display: inline-block; margin-top: 8px; padding: 6px 12px; background: #50c878; color: white; border-radius: 6px; text-decoration: none; font-size: 12px;">📍
+                  在高德地图中打开</a>
+              </div>
+
+              <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e9ecef;">
+                <p style="color: #667eea; font-weight: bold;">当日费用：¥850</p>
+              </div>
+            </div>
+
+            <div class="timeline-item" style="background: #f8f9fa; border: 2px dashed #dee2e6;">
+              <p style="text-align: center; color: #999;">Day 3 - Day 5 详细行程...</p>
+            </div>
+          </div>
+
+          <h3 style="margin: 30px 0 15px; color: #333;">✈️ 交通信息汇总</h3>
+          <div class="mock-card">
+            <h4 style="margin-bottom: 10px;">去程航班</h4>
+            <p style="color: #666;">北京首都国际机场 → 东京成田国际机场</p>
+            <p style="color: #666;">2025-12-01 10:00 - 14:00 | 参考价格：¥2000</p>
+          </div>
+          <div class="mock-card">
+            <h4 style="margin-bottom: 10px;">回程航班</h4>
+            <p style="color: #666;">东京成田国际机场 → 北京首都国际机场</p>
+            <p style="color: #666;">2025-12-05 15:00 - 18:00 | 参考价格：¥2000</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 页面5: 费用管理 -->
+      <div id="budget" class="page">
+        <div class="screen-mockup">
+          <h2 class="screen-title">💰 费用预算管理</h2>
+          <div class="screen-description">
+            <strong>功能说明：</strong> AI智能预算分析，支持语音记录开销，实时追踪花费，预算vs实际对比，超支预警
+          </div>
+
+          <div style="margin-bottom: 30px;">
+            <h3 style="margin-bottom: 15px; color: #333;">📊 预算概览</h3>
+            <div class="cost-grid">
+              <div class="cost-item">
+                <h3>总预算</h3>
+                <div class="amount">¥10,000</div>
+              </div>
+              <div class="cost-item">
+                <h3>已花费</h3>
+                <div class="amount" style="color: #c0aa91;">¥6,580</div>
+              </div>
+              <div class="cost-item">
+                <h3>剩余</h3>
+                <div class="amount" style="color: #806f5c;">¥3,420</div>
+              </div>
+              <div class="cost-item">
+                <h3>预算使用</h3>
+                <div class="amount" style="color: #4a4a4a;">66%</div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            style="background: #fff3cd; border: 2px solid #ffc107; border-radius: 12px; padding: 15px; margin-bottom: 30px;">
+            <p style="color: #856404; font-weight: bold;">⚠️ 预算预警</p>
+            <p style="color: #856404; margin-top: 5px;">您已使用66%的预算，请注意控制后续开支</p>
+          </div>
+
+          <div style="margin-bottom: 30px;">
+            <h3 style="margin-bottom: 15px; color: #333;">➕ 记录开销</h3>
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 12px;">
+              <div style="text-align: center; margin-bottom: 20px;">
+                <button class="voice-button" style="width: 100px; height: 100px; font-size: 40px;">🎤</button>
+                <p style="color: #999; margin-top: 10px;">语音记录："刚在餐厅花了200元"</p>
+              </div>
+              <div style="text-align: center; margin: 20px 0;">
+                <p style="color: #999;">或手动输入</p>
+              </div>
+              <div class="flex-row">
+                <input type="number" class="mock-input" placeholder="金额" style="flex: 1;" />
+                <select class="mock-input" style="flex: 1;">
+                  <option>交通</option>
+                  <option>住宿</option>
+                  <option>餐饮</option>
+                  <option>门票</option>
+                  <option>购物</option>
+                  <option>其他</option>
+                </select>
+                <button class="mock-button">添加</button>
+              </div>
+            </div>
+          </div>
+
+          <h3 style="margin-bottom: 15px; color: #333;">📈 费用分类统计</h3>
+          <div class="cost-grid">
+            <div class="mock-card">
+              <h4 style="color: #667eea; margin-bottom: 10px;">✈️ 交通</h4>
+              <p style="font-size: 24px; font-weight: bold; color: #333;">¥2,500</p>
+              <p style="color: #999; font-size: 14px;">预算：¥2,500 (100%)</p>
+            </div>
+            <div class="mock-card">
+              <h4 style="color: #667eea; margin-bottom: 10px;">🏨 住宿</h4>
+              <p style="font-size: 24px; font-weight: bold; color: #333;">¥2,000</p>
+              <p style="color: #999; font-size: 14px;">预算：¥2,500 (80%)</p>
+            </div>
+            <div class="mock-card">
+              <h4 style="color: #667eea; margin-bottom: 10px;">🍽️ 餐饮</h4>
+              <p style="font-size: 24px; font-weight: bold; color: #333;">¥1,200</p>
+              <p style="color: #999; font-size: 14px;">预算：¥2,000 (60%)</p>
+            </div>
+            <div class="mock-card">
+              <h4 style="color: #667eea; margin-bottom: 10px;">🎫 门票</h4>
+              <p style="font-size: 24px; font-weight: bold; color: #333;">¥880</p>
+              <p style="color: #999; font-size: 14px;">预算：¥1,500 (59%)</p>
+            </div>
+          </div>
+
+          <h3 style="margin: 30px 0 15px; color: #333;">📜 消费记录</h3>
+          <div class="mock-card">
+            <div class="flex-row" style="margin-bottom: 0;">
+              <div style="flex: 1;">
+                <p style="font-weight: bold; color: #333;">浅草寺门票</p>
+                <p style="color: #999; font-size: 14px;">2025-12-02 09:00</p>
+              </div>
+              <div>
+                <p style="font-size: 20px; font-weight: bold; color: #ff6b6b;">-¥150</p>
+                <p style="color: #999; font-size: 14px;">门票</p>
+              </div>
+            </div>
+          </div>
+          <div class="mock-card">
+            <div class="flex-row" style="margin-bottom: 0;">
+              <div style="flex: 1;">
+                <p style="font-weight: bold; color: #333;">午餐 - 寿司大</p>
+                <p style="color: #999; font-size: 14px;">2025-12-02 12:30</p>
+              </div>
+              <div>
+                <p style="font-size: 20px; font-weight: bold; color: #ff6b6b;">-¥200</p>
+                <p style="color: #999; font-size: 14px;">餐饮</p>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 30px;">
+            <h3 style="margin-bottom: 15px; color: #333;">🤖 AI省钱建议</h3>
+            <div class="mock-card" style="background: #e7f3ff;">
+              <p style="color: #0066cc; margin-bottom: 10px;">💡 <strong>建议1：</strong> 午餐可以选择便利店便当，能节省30%的餐饮费用</p>
+              <p style="color: #0066cc; margin-bottom: 10px;">💡 <strong>建议2：</strong> 购买东京地铁通票，比单次购票节省20%</p>
+              <p style="color: #0066cc;">💡 <strong>建议3：</strong> 提前预订景点门票，可享受早鸟优惠</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 页面6: 设置页面 -->
+      <div id="settings" class="page">
+        <div class="screen-mockup">
+          <h2 class="screen-title">⚙️ 设置页面</h2>
+          <div class="screen-description">
+            <strong>功能说明：</strong> 用户个人信息管理、偏好设置、API密钥配置（重要：API密钥不能硬编码在代码中）
+          </div>
+
+          <h3 style="margin-bottom: 20px; color: #333;">👤 个人信息</h3>
+          <div style="max-width: 600px;">
+            <div style="text-align: center; margin-bottom: 30px;">
+              <div
+                style="width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; color: white; font-size: 40px;">
+                👤</div>
+              <button class="mock-button secondary">更换头像</button>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+              <label style="display: block; margin-bottom: 8px; color: #666; font-weight: 500;">用户名</label>
+              <input type="text" class="mock-input" value="张三" />
+            </div>
+
+            <div style="margin-bottom: 15px;">
+              <label style="display: block; margin-bottom: 8px; color: #666; font-weight: 500;">邮箱</label>
+              <input type="email" class="mock-input" value="zhangsan@example.com" />
+            </div>
+
+            <div style="margin-bottom: 15px;">
+              <label style="display: block; margin-bottom: 8px; color: #666; font-weight: 500;">手机号</label>
+              <input type="tel" class="mock-input" value="138****8888" />
+            </div>
+          </div>
+
+          <h3 style="margin: 40px 0 20px; color: #333;">🎨 旅行偏好设置</h3>
+          <div style="max-width: 600px;">
+            <div style="margin-bottom: 15px;">
+              <label style="display: block; margin-bottom: 8px; color: #666; font-weight: 500;">旅行主题偏好（多选）</label>
+              <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <button class="mock-button" style="padding: 8px 16px; font-size: 14px;">🍜 美食</button>
+                <button class="mock-button secondary" style="padding: 8px 16px; font-size: 14px;">🎭 文化</button>
+                <button class="mock-button" style="padding: 8px 16px; font-size: 14px;">🎨 动漫</button>
+                <button class="mock-button secondary" style="padding: 8px 16px; font-size: 14px;">🏔️ 户外</button>
+                <button class="mock-button secondary" style="padding: 8px 16px; font-size: 14px;">🛍️ 购物</button>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+              <label style="display: block; margin-bottom: 8px; color: #666; font-weight: 500;">预算范围偏好</label>
+              <select class="mock-input">
+                <option>经济型（<5000元）< /option>
+                <option selected>舒适型（5000-10000元）</option>
+                <option>豪华型（>10000元）</option>
+              </select>
+            </div>
+          </div>
+
+          <h3 style="margin: 40px 0 20px; color: #333;">🔑 API密钥配置</h3>
+          <div class="api-key-section">
+            <p style="color: #856404; margin-bottom: 20px;">
+              <strong>⚠️ 安全提示：</strong> 为保证您的API使用安全和系统正常运行，请在下方配置您的API密钥。密钥将安全存储在您的账户中，不会泄露给第三方。
+            </p>
+
+            <div style="margin-bottom: 20px;">
+              <label style="display: block; margin-bottom: 8px; color: #856404; font-weight: 500;">🗣️ 科大讯飞语音识别 API
+                Key</label>
+              <input type="password" class="mock-input" placeholder="请输入您的科大讯飞API Key" />
+              <p style="color: #856404; font-size: 12px; margin-top: 5px;">
+                获取方式：访问 <a href="https://www.xfyun.cn/" target="_blank" style="color: #0066cc;">科大讯飞开放平台</a> 注册并创建应用
+              </p>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+              <label style="display: block; margin-bottom: 8px; color: #856404; font-weight: 500;">🗺️ 高德地图 API
+                Key</label>
+              <input type="password" class="mock-input" placeholder="请输入您的高德地图API Key" />
+              <p style="color: #856404; font-size: 12px; margin-top: 5px;">
+                获取方式：访问 <a href="https://lbs.amap.com/" target="_blank" style="color: #0066cc;">高德开放平台</a> 注册并创建应用
+              </p>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+              <label style="display: block; margin-bottom: 8px; color: #856404; font-weight: 500;">🤖 大语言模型 API
+                Key</label>
+              <select class="mock-input" style="margin-bottom: 10px;">
+                <option>OpenAI GPT-4</option>
+                <option>Anthropic Claude</option>
+                <option>Google Gemini</option>
+              </select>
+              <input type="password" class="mock-input" placeholder="请输入您的LLM API Key" />
+              <p style="color: #856404; font-size: 12px; margin-top: 5px;">
+                根据您选择的模型，访问对应平台获取API Key
+              </p>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+              <label style="display: block; margin-bottom: 8px; color: #856404; font-weight: 500;">🌤️ 天气服务 API
+                Key（可选）</label>
+              <input type="password" class="mock-input" placeholder="请输入天气API Key" />
+            </div>
+
+            <button class="mock-button" style="width: 100%;">💾 保存API配置</button>
+          </div>
+
+          <h3 style="margin: 40px 0 20px; color: #333;">🔒 账户安全</h3>
+          <div style="max-width: 600px;">
+            <button class="mock-button secondary" style="margin-bottom: 10px; width: 100%;">修改密码</button>
+            <button class="mock-button secondary" style="margin-bottom: 10px; width: 100%;">双因素认证设置</button>
+            <button class="mock-button secondary" style="margin-bottom: 10px; width: 100%;">绑定第三方账户</button>
+          </div>
+
+          <h3 style="margin: 40px 0 20px; color: #333;">📊 数据管理</h3>
+          <div style="max-width: 600px;">
+            <button class="mock-button secondary" style="margin-bottom: 10px; width: 100%;">导出我的数据</button>
+            <button class="mock-button secondary" style="margin-bottom: 10px; width: 100%;">清除缓存</button>
+            <button class="mock-button" style="margin-bottom: 10px; width: 100%; background: #dc3545;">删除账户</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showPage(pageId) {
+      // 隐藏所有页面
+      const pages = document.querySelectorAll('.page');
+      pages.forEach(page => page.classList.remove('active'));
+
+      // 显示选中的页面
+      document.getElementById(pageId).classList.add('active');
+
+      // 更新导航按钮状态
+      const buttons = document.querySelectorAll('.nav-btn');
+      buttons.forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+  </script>
+</body>
+
+</html>
