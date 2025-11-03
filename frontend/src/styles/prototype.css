@@ -1,0 +1,183 @@
+/* 基于原型 index.html 的视觉风格（奶油纸感、虚线装饰、柔和配色） */
+
+:root {
+  --cream-bg: #fff9f2;
+  --paper-bg: #f7f4ef;
+  --ink: #4a4a4a;
+  --ink-2: #806f5c;
+  --accent-1: #e8d8c3;
+  --accent-2: #d4c5b1;
+  --accent-3: #c0aa91;
+  --success: #50c878;
+}
+
+body {
+  background: var(--paper-bg);
+}
+
+/* 布局容器与头部 */
+.proto-container {
+  background: var(--cream-bg);
+  border: 1px solid #e8e1d9;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.proto-header {
+  background: var(--accent-1);
+  color: var(--ink);
+  border-bottom: 2px solid #e8e1d9;
+  position: relative;
+}
+
+.proto-header__tape {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--accent-2) 0px, var(--accent-2) 6px, transparent 6px, transparent 12px);
+}
+
+/* 侧栏 */
+.proto-sider {
+  background: var(--cream-bg) !important;
+  border-right: 1px solid #e8e1d9;
+}
+.proto-sider__brand {
+  padding: 16px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+/* 主体卡片与装饰条 */
+.proto-panel {
+  background: var(--cream-bg);
+  border: 1px solid #e8d8c3;
+  border-radius: 6px;
+}
+.proto-panel__grid-bg {
+  background-image: linear-gradient(rgba(232,225,217,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(232,225,217,0.3) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: center center;
+}
+.proto-strip {
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--accent-2) 0px, var(--accent-2) 8px, transparent 8px, transparent 16px);
+}
+
+/* 按钮与输入 */
+.mock-button,
+.ant-btn.mock-button {
+  background: var(--accent-1);
+  color: var(--ink);
+  border: 1px solid var(--accent-2);
+  border-radius: 4px;
+  position: relative;
+}
+.mock-button:hover,
+.ant-btn.mock-button:hover {
+  background: #f5ede3 !important;
+  color: var(--ink) !important;
+  border-color: var(--accent-3) !important;
+}
+.mock-button.secondary,
+.ant-btn.mock-button.secondary {
+  background: #f5ede3;
+  border-color: var(--accent-1);
+}
+
+.mock-input .ant-input,
+.mock-input .ant-input-number,
+.mock-input .ant-select-selector {
+  background: var(--cream-bg) !important;
+  border-color: var(--accent-2) !important;
+}
+
+/* 语音按钮 */
+.voice-button {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: #f5ede3;
+  border: 2px solid var(--accent-2);
+  color: var(--ink);
+  font-size: 40px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin: 30px auto;
+  display: block;
+  position: relative;
+}
+.voice-button::after {
+  content: '';
+  position: absolute;
+  top: -8px; left: -8px; right: -8px; bottom: -8px;
+  border: 1px dashed var(--accent-2);
+  border-radius: 50%;
+  animation: rotate 20s linear infinite;
+}
+.voice-button:hover { transform: scale(1.05); background: var(--cream-bg); }
+@keyframes rotate { from { transform: rotate(0deg);} to { transform: rotate(360deg);} }
+
+/* 地图占位 */
+.map-mockup {
+  width: 100%;
+  height: 400px;
+  background: #f5ede3;
+  color: var(--ink-2);
+  border-radius: 4px;
+  border: 1px dashed var(--accent-2);
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.map-mockup::before {
+  content: '';
+  position: absolute; top: 10px; right: 10px; width: 40px; height: 40px;
+  background: linear-gradient(45deg, transparent 48%, var(--accent-2) 48%, var(--accent-2) 52%, transparent 52%),
+              linear-gradient(-45deg, transparent 48%, var(--accent-2) 48%, var(--accent-2) 52%, transparent 52%);
+  opacity: .5;
+}
+
+/* 统计卡片 */
+.stat-card {
+  background: var(--cream-bg);
+  border: 1px solid #e8d8c3;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card .proto-strip { position: absolute; top: 0; left: 0; right: 0; }
+
+/* 时间线 */
+.timeline { position: relative; padding-left: 40px; }
+.timeline::before {
+  content: ''; position: absolute; left: 15px; top: 0; bottom: 0; width: 1px;
+  background: var(--accent-2);
+  background-image: repeating-linear-gradient(0deg, var(--accent-2) 0px, var(--accent-2) 4px, transparent 4px, transparent 8px);
+}
+.timeline-item {
+  margin-bottom: 20px; background: var(--cream-bg);
+  border: 1px solid #e8d8c3; border-radius: 4px; padding: 16px; position: relative;
+}
+.timeline-item::before {
+  content: ''; position: absolute; left: -33px; top: 20px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--cream-bg); border: 2px solid var(--accent-2);
+}
+.timeline-item::after {
+  content: ''; position: absolute; left: -29px; top: 24px; width: 20px; height: 1px;
+  background: var(--accent-2);
+  background-image: repeating-linear-gradient(90deg, var(--accent-2) 0px, var(--accent-2) 4px, transparent 4px, transparent 8px);
+}
+
+/* 费用网格 */
+.cost-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+.cost-item { background: var(--cream-bg); border: 1px solid #e8d8c3; border-radius: 4px; text-align: center; padding: 20px; position: relative; }
+.cost-item::before {
+  content: ''; position: absolute; top: -4px; left: 50%; transform: translateX(-50%);
+  width: 30px; height: 8px; background: repeating-linear-gradient(90deg, var(--accent-2) 0px, var(--accent-2) 4px, transparent 4px, transparent 8px);
+}
+
+

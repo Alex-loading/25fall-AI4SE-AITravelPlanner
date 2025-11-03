@@ -1,0 +1,38 @@
+import { Menu } from 'antd';
+import {
+  DashboardOutlined,
+  PlusCircleOutlined,
+  ScheduleOutlined,
+  DollarOutlined,
+  SettingOutlined,
+  LoginOutlined
+} from '@ant-design/icons';
+import { useLocation, useNavigate } from 'react-router-dom';
+
+function Sidebar() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  return (
+    <div>
+      <div className="proto-sider__brand">AI Trip Planner</div>
+      <Menu
+        mode="inline"
+        selectedKeys={[pathname]}
+        onClick={(e) => navigate(e.key)}
+        items={[
+          { key: '/dashboard', icon: <DashboardOutlined />, label: '首页仪表板' },
+          { key: '/create', icon: <PlusCircleOutlined />, label: '创建行程' },
+          { key: '/itinerary/preview', icon: <ScheduleOutlined />, label: '行程详情' },
+          { key: '/budget', icon: <DollarOutlined />, label: '费用管理' },
+          { key: '/settings', icon: <SettingOutlined />, label: '设置' },
+          { key: '/login', icon: <LoginOutlined />, label: '登录/注册' }
+        ]}
+      />
+    </div>
+  );
+}
+
+export default Sidebar;
+
+
