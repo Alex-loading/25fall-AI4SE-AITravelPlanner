@@ -5,19 +5,100 @@ export interface Database {
   public: {
     Tables: {
       travel_plans: {
-        Row: { id: string; title: string; destination: string; start_date: string; end_date: string; user_id: string; plan_data: Json; created_at: string };
-        Insert: Partial<Database['public']['Tables']['travel_plans']['Row']>;
-        Update: Partial<Database['public']['Tables']['travel_plans']['Row']>;
+        Row: {
+          id: string;
+          title: string;
+          destination: string;
+          start_date: string;
+          end_date: string;
+          user_id: string;
+          plan_data: Json;
+          created_at: string
+        };
+        Insert: {
+          id?: string;
+          title: string;
+          destination: string;
+          start_date: string;
+          end_date: string;
+          user_id: string;
+          plan_data?: Json;
+          created_at?: string
+        };
+        Update: {
+          id?: string;
+          title?: string;
+          destination?: string;
+          start_date?: string;
+          end_date?: string;
+          user_id?: string;
+          plan_data?: Json;
+          created_at?: string
+        };
       };
       profiles: {
-        Row: { id: string; username: string | null; api_keys_encrypted: string | null };
-        Insert: Partial<Database['public']['Tables']['profiles']['Row']>;
-        Update: Partial<Database['public']['Tables']['profiles']['Row']>;
+        Row: {
+          id: string;
+          username: string | null;
+          phone: string | null;
+          travel_themes: string[] | null;
+          travel_pace: string | null;
+          api_keys_encrypted: string | null;
+          alibaba_bailian_api_key: string | null;
+          xunfei_api_key: string | null;
+          amap_api_key: string | null
+        };
+        Insert: {
+          id: string;
+          username?: string | null;
+          phone?: string | null;
+          travel_themes?: string[] | null;
+          travel_pace?: string | null;
+          api_keys_encrypted?: string | null;
+          alibaba_bailian_api_key?: string | null;
+          xunfei_api_key?: string | null;
+          amap_api_key?: string | null
+        };
+        Update: {
+          id?: string;
+          username?: string | null;
+          phone?: string | null;
+          travel_themes?: string[] | null;
+          travel_pace?: string | null;
+          api_keys_encrypted?: string | null;
+          alibaba_bailian_api_key?: string | null;
+          xunfei_api_key?: string | null;
+          amap_api_key?: string | null
+        };
       };
       expenses: {
-        Row: { id: string; plan_id: string; user_id: string; amount: number; category: string; description: string | null; created_at: string };
-        Insert: Partial<Database['public']['Tables']['expenses']['Row']>;
-        Update: Partial<Database['public']['Tables']['expenses']['Row']>;
+        Row: {
+          id: string;
+          plan_id: string;
+          user_id: string;
+          amount: number;
+          category: string;
+          description: string | null;
+          created_at: string
+        };
+        Insert: {
+          id?: string;
+          plan_id: string;
+          user_id: string;
+          amount: number;
+          category: string;
+          description?: string | null;
+          created_at?: string
+        };
+        Update: {
+          id?: string;
+          plan_id?: string;
+          user_id?: string;
+          amount?: number;
+          category?: string;
+          description?: string | null;
+          created_at?: string
+        };
       };
     };
     Views: never;

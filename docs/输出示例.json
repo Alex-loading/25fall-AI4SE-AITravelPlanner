@@ -1,0 +1,237 @@
+{
+  "trip_plan": {
+    "meta_info": {
+      "destination": "云南丽江",
+      "total_days": 5,
+      "departure_date": "2025-11-15",
+      "budget": {
+        "total": 8000,
+        "currency": "CNY",
+        "breakdown": {
+          "accommodation": 2000,
+          "transportation": 1500,
+          "food": 2000,
+          "attractions": 1500,
+          "shopping": 1000
+        }
+      },
+      "travelers": {
+        "count": 2,
+        "preferences": [
+          "自然风光",
+          "古镇文化",
+          "摄影",
+          "美食"
+        ]
+      }
+    },
+    "daily_itinerary": [
+      {
+        "day": 1,
+        "date": "2025-11-15",
+        "theme": "抵达丽江·古城初探",
+        "nodes": [
+          {
+            "node_id": "d1_n1",
+            "type": "transportation",
+            "time": "11:30-12:30",
+            "title": "丽江三义机场 → 丽江古城",
+            "transportation_detail": {
+              "mode": "taxi",
+              "departure": {
+                "location": "丽江三义机场",
+                "time": "11:30",
+                "coordinates": {
+                  "longitude": 100.246,
+                  "latitude": 26.8758
+                }
+              },
+              "arrival": {
+                "location": "丽江古城",
+                "time": "12:30",
+                "coordinates": {
+                  "longitude": 100.2333,
+                  "latitude": 26.8722
+                }
+              },
+              "description": "乘坐出租车,途经机场路、香格里大道,约28公里,1小时车程",
+              "estimated_cost": 80,
+              "amap_link": "https://uri.amap.com/navigation?from=100.246,26.8758&to=100.2333,26.8722&mode=car&policy=1&src=myapp&coordinate=gaode&callnative=1"
+            }
+          },
+          {
+            "node_id": "d1_n2",
+            "type": "food",
+            "time": "12:30-13:30",
+            "title": "午餐·纳西美食",
+            "food_detail": {
+              "restaurant_name": "阿妈意纳西饮食院",
+              "cuisine_type": "纳西族特色菜",
+              "coordinates": {
+                "longitude": 100.2315,
+                "latitude": 26.8735
+              },
+              "address": "云南省丽江市古城区五一街兴仁上段88号",
+              "recommended_dishes": [
+                "纳西烤鱼",
+                "鸡豆凉粉",
+                "腊排骨火锅",
+                "丽江粑粑"
+              ],
+              "price_range": "60-100元/人",
+              "estimated_cost": 150,
+              "rating": 4.5,
+              "opening_hours": "10:00-22:00",
+              "booking_required": false,
+              "amap_link": "https://uri.amap.com/marker?position=100.2315,26.8735&name=阿妈意纳西饮食院&src=myapp&coordinate=gaode&callnative=1",
+              "notes": "推荐窗边位置,可以俯瞰古城"
+            }
+          },
+          {
+            "node_id": "d1_n3",
+            "type": "accommodation",
+            "time": "13:30-14:30",
+            "title": "入住酒店",
+            "accommodation_detail": {
+              "hotel_name": "丽江古城花间堂客栈",
+              "type": "精品客栈",
+              "coordinates": {
+                "longitude": 100.2345,
+                "latitude": 26.8710
+              },
+              "address": "云南省丽江市古城区光义街忠义巷108号",
+              "check_in_date": "2025-11-15",
+              "check_out_date": "2025-11-17",
+              "nights": 2,
+              "room_type": "纳西庭院大床房",
+              "price_per_night": 480,
+              "total_cost": 960,
+              "rating": 4.7,
+              "amenities": [
+                "免费WiFi",
+                "24小时热水",
+                "独立卫浴",
+                "观景阳台",
+                "免费早餐"
+              ],
+              "amap_link": "https://uri.amap.com/marker?position=100.2345,26.8710&name=丽江古城花间堂客栈&src=myapp&coordinate=gaode&callnative=1",
+              "notes": "建议提前预订,旺季房源紧张"
+            }
+          },
+          {
+            "node_id": "d1_n4",
+            "type": "attraction",
+            "time": "15:00-18:00",
+            "title": "丽江古城·四方街",
+            "attraction_detail": {
+              "name": "丽江古城",
+              "coordinates": {
+                "longitude": 100.2333,
+                "latitude": 26.8722
+              },
+              "address": "云南省丽江市古城区纳西族自治县东大街1号",
+              "category": "历史文化街区",
+              "ticket_price": 0,
+              "opening_hours": "全天开放",
+              "recommended_duration": 180,
+              "highlights": [
+                "四方街",
+                "木府",
+                "狮子山万古楼",
+                "五一街",
+                "大石桥"
+              ],
+              "rating": 4.6,
+              "amap_link": "https://uri.amap.com/marker?position=100.2333,26.8722&name=丽江古城&src=myapp&coordinate=gaode&callnative=1",
+              "tips": [
+                "建议傍晚时分游览,灯光璀璨",
+                "注意保管贵重物品",
+                "可以尝试纳西族传统服饰拍照"
+              ],
+              "estimated_cost": 0,
+              "activity_type": "徒步游览"
+            }
+          },
+          {
+            "node_id": "d1_n5",
+            "type": "transportation",
+            "time": "18:00-18:10",
+            "title": "古城 → 晚餐餐厅",
+            "transportation_detail": {
+              "mode": "walking",
+              "departure": {
+                "location": "四方街",
+                "time": "18:00",
+                "coordinates": {
+                  "longitude": 100.2333,
+                  "latitude": 26.8722
+                }
+              },
+              "arrival": {
+                "location": "云雪丽餐厅",
+                "time": "18:10",
+                "coordinates": {
+                  "longitude": 100.2328,
+                  "latitude": 26.8715
+                }
+              },
+              "description": "步行约500米,10分钟即可到达",
+              "estimated_cost": 0,
+              "amap_link": "https://uri.amap.com/navigation?from=100.2333,26.8722&to=100.2328,26.8715&mode=walk&src=myapp&coordinate=gaode&callnative=1"
+            }
+          },
+          {
+            "node_id": "d1_n6",
+            "type": "food",
+            "time": "18:30-20:00",
+            "title": "晚餐·云南菜",
+            "food_detail": {
+              "restaurant_name": "云雪丽餐厅",
+              "cuisine_type": "云南菜",
+              "coordinates": {
+                "longitude": 100.2328,
+                "latitude": 26.8715
+              },
+              "address": "云南省丽江市古城区新义街密士巷6号",
+              "recommended_dishes": [
+                "汽锅鸡",
+                "水性杨花",
+                "松茸炖鸡",
+                "野生菌火锅"
+              ],
+              "price_range": "80-150元/人",
+              "estimated_cost": 200,
+              "rating": 4.4,
+              "opening_hours": "11:00-23:00",
+              "booking_required": true,
+              "amap_link": "https://uri.amap.com/marker?position=100.2328,26.8715&name=云雪丽餐厅&src=myapp&coordinate=gaode&callnative=1",
+              "notes": "需提前预订,旺季人多"
+            }
+          }
+        ],
+        "daily_summary": {
+          "total_cost": 1630,
+          "accommodation_cost": 480,
+          "food_cost": 350,
+          "transportation_cost": 1280,
+          "attraction_cost": 0,
+          "walking_distance": 500,
+          "notes": "第一天以适应高原气候和初探古城为主,避免剧烈运动"
+        }
+      }
+    ],
+    "summary": {
+      "total_cost_actual": 3300,
+      "budget_remaining": 4700,
+      "total_attractions": 4,
+      "total_distance_km": 156,
+      "accommodation_nights": 4,
+      "special_notes": [
+        "丽江海拔约2400米,注意高原反应",
+        "11月属于旅游淡季,价格相对优惠",
+        "建议购买旅游保险",
+        "注意防晒,紫外线强烈"
+      ]
+    }
+  }
+}

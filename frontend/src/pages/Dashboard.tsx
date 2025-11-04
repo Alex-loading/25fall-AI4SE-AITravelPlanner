@@ -1,4 +1,5 @@
 import { Button, Card, Col, Row, Typography } from 'antd';
+import { useAuthStore } from '../stores/authStore';
 
 function StatCard({ title, value }: { title: string; value: string }) {
   return (
@@ -11,6 +12,7 @@ function StatCard({ title, value }: { title: string; value: string }) {
 }
 
 function DashboardPage() {
+  const user = useAuthStore((s) => s.user);
   return (
     <div>
       <div style={{ marginBottom: 16 }}>
@@ -24,6 +26,12 @@ function DashboardPage() {
         <Col xs={24} md={8}><StatCard title="已完成的旅行" value="12" /></Col>
         <Col xs={24} md={8}><StatCard title="累计旅行花费" value="¥45,680" /></Col>
       </Row>
+
+      {user && (
+        <Typography.Paragraph type="secondary" style={{ marginTop: 8 }}>
+          当前登录：{user.email}
+        </Typography.Paragraph>
+      )}
 
       <Typography.Title level={5} style={{ marginTop: 24 }}>📅 当前旅行计划</Typography.Title>
       <Card style={{ marginBottom: 12 }} className="proto-panel">

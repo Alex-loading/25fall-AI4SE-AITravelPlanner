@@ -7,7 +7,7 @@
 npm install
 ```
 
-2. 配置环境变量（在项目根目录创建 `.env.local`）
+2. 配置环境变量（在 frontend 目录创建 `.env.local`）
 ```bash
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your_anon_key
@@ -18,6 +18,11 @@ VITE_AMAP_WEB_KEY=your_amap_web_key
 ```bash
 npm run dev
 ```
+
+### Supabase 初始化（一次性）
+- 创建 Supabase 项目，获取 `PROJECT URL` 与 `anon key`
+- 在 SQL Editor 执行表结构与 RLS（参见 docs/技术选型与架构设计文档.md 的 5.1/3.2 小节）
+- 开启 `travel_plans`, `profiles`, `expenses` 的 RLS 策略
 
 ## 技术栈
 - React 18 + TypeScript + Vite
