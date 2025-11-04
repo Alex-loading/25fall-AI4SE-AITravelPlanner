@@ -149,20 +149,24 @@ function CreatePlanPage() {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}>
               <Typography.Text strong style={{ fontSize: '14px' }}>
-                {isRecording ? '🎤 识别中...' : '✅ 识别完成'}
+                {isRecording ? '🎤 识别中...' : '✅ 识别完成（点击文本进行编辑）'}
               </Typography.Text>
             </div>
-            <Typography.Paragraph
+            <TextArea
+              value={recognizedText}
+              onChange={e => setRecognizedText(e.target.value)}
+              autoSize={{ minRows: 2, maxRows: 6 }}
               style={{
                 marginTop: 8,
-                marginBottom: 0,
                 fontSize: '15px',
                 lineHeight: '1.8',
-                color: '#262626'
+                color: '#262626',
+                background: 'transparent',
+                border: 'none',
+                resize: 'vertical',
+                padding: 0,
               }}
-            >
-              {recognizedText}
-            </Typography.Paragraph>
+            />
           </div>
         )}
 
