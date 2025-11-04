@@ -11,12 +11,13 @@ import {
 import {
   saveAlibabaBailianApiKey,
   getAlibabaBailianApiKey,
-  saveXunfeiApiKey,
-  getXunfeiApiKey,
+  saveXunfeiConfig,
+  getXunfeiConfig,
   saveAmapApiKey,
   getAmapApiKey,
   validateApiKey,
-  ALIBABA_BAILIAN_CONFIG
+  ALIBABA_BAILIAN_CONFIG,
+  type XunfeiConfig
 } from '../services/apiKeyService';
 
 interface UserProfile {
@@ -117,8 +118,8 @@ function SettingsPage() {
       const { apiKey } = await getAlibabaBailianApiKey(user.id);
       setHasApiKey(!!apiKey);
 
-      const { apiKey: xunfeiKey } = await getXunfeiApiKey(user.id);
-      setHasXunfeiKey(!!xunfeiKey);
+      const { config: xunfeiConfig } = await getXunfeiConfig(user.id);
+      setHasXunfeiKey(!!xunfeiConfig);
 
       const { apiKey: amapKey } = await getAmapApiKey(user.id);
       setHasAmapKey(!!amapKey);
@@ -228,28 +229,34 @@ function SettingsPage() {
     }
   };
 
-  // 保存科大讯飞API Key
-  const handleSaveXunfeiKey = async (values: { apiKey: string }) => {
+  // 保存科大讯飞配置
+  const handleSaveXunfeiConfig = async (values: { appId: string; apiKey: string; apiSecret: string }) => {
     if (!user) return;
 
-    if (!validateApiKey(values.apiKey)) {
-      message.error('请输入有效的API Key');
+    if (!validateApiKey(values.appId) || !validateApiKey(values.apiKey) || !validateApiKey(values.apiSecret)) {
+      message.error('请输入有效的配置信息');
       return;
     }
 
     setXunfeiKeyLoading(true);
     try {
-      const result = await saveXunfeiApiKey(user.id, values.apiKey);
+      const config: XunfeiConfig = {
+        appId: values.appId.trim(),
+        apiKey: values.apiKey.trim(),
+        apiSecret: values.apiSecret.trim()
+      };
+
+      const result = await saveXunfeiConfig(user.id, config);
 
       if (result.success) {
-        message.success('科大讯飞 API Key保存成功');
+        message.success('科大讯飞配置保存成功');
         setHasXunfeiKey(true);
         xunfeiKeyForm.resetFields();
       } else {
         message.error(`保存失败: ${result.error}`);
       }
     } catch (error) {
-      console.error('保存科大讯飞API Key异常:', error);
+      console.error('保存科大讯飞配置异常:', error);
       message.error('保存失败，请重试');
     } finally {
       setXunfeiKeyLoading(false);
@@ -425,6 +432,7 @@ function SettingsPage() {
           description={
             <div>
               <p><strong>用途:</strong> 语音转文字功能</p>
+              <p><strong>官网:</strong> <a href="https://www.xfyun.cn/" target="_blank" rel="noopener noreferrer">https://www.xfyun.cn/</a></p>
               <p style={{ marginBottom: 0 }}><strong>状态:</strong> {hasXunfeiKey ? '✅ 已配置' : '❌ 未配置'}</p>
             </div>
           }
@@ -435,19 +443,47 @@ function SettingsPage() {
         <Form
           form={xunfeiKeyForm}
           layout="vertical"
-          onFinish={handleSaveXunfeiKey}
+          onFinish={handleSaveXunfeiConfig}
         >
           <Form.Item
-            label="🗣️ 科大讯飞 API Key"
+            label="� APPID"
+            name="appId"
+            rules={[
+              { required: true, message: '请输入APPID' },
+              { min: 8, message: 'APPID长度不能少于8个字符' }
+            ]}
+            tooltip="科大讯飞应用的唯一标识"
+          >
+            <Input
+              placeholder="请输入科大讯飞 APPID"
+              autoComplete="off"
+            />
+          </Form.Item>
+          <Form.Item
+            label="🗝️ API Key"
             name="apiKey"
             rules={[
               { required: true, message: '请输入API Key' },
               { min: 10, message: 'API Key长度不能少于10个字符' }
             ]}
-            tooltip="用于语音识别功能，将语音转换为文字"
+            tooltip="用于接口调用的密钥"
           >
             <Input.Password
               placeholder="请输入科大讯飞 API Key"
+              autoComplete="off"
+            />
+          </Form.Item>
+          <Form.Item
+            label="🔐 API Secret"
+            name="apiSecret"
+            rules={[
+              { required: true, message: '请输入API Secret' },
+              { min: 10, message: 'API Secret长度不能少于10个字符' }
+            ]}
+            tooltip="用于接口鉴权的密钥"
+          >
+            <Input.Password
+              placeholder="请输入科大讯飞 API Secret"
               autoComplete="off"
             />
           </Form.Item>
@@ -457,7 +493,7 @@ function SettingsPage() {
             loading={xunfeiKeyLoading}
             block
           >
-            💾 保存科大讯飞 API Key
+            💾 保存科大讯飞配置
           </Button>
         </Form>
       </Card>

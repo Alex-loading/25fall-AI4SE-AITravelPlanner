@@ -37,7 +37,7 @@ BEGIN
     ALTER TABLE public.profiles ADD COLUMN alibaba_bailian_api_key TEXT;
   END IF;
 
-  -- 添加 xunfei_api_key 字段
+  -- 添加 xunfei_api_key 字段（已废弃，兼容旧版本）
   IF NOT EXISTS (
     SELECT FROM information_schema.columns 
     WHERE table_schema = 'public' 
@@ -45,6 +45,16 @@ BEGIN
     AND column_name = 'xunfei_api_key'
   ) THEN
     ALTER TABLE public.profiles ADD COLUMN xunfei_api_key TEXT;
+  END IF;
+
+  -- 添加 xunfei_config 字段（新版本，存储完整配置）
+  IF NOT EXISTS (
+    SELECT FROM information_schema.columns 
+    WHERE table_schema = 'public' 
+    AND table_name = 'profiles' 
+    AND column_name = 'xunfei_config'
+  ) THEN
+    ALTER TABLE public.profiles ADD COLUMN xunfei_config TEXT;
   END IF;
 
   -- 添加 amap_api_key 字段
@@ -67,7 +77,8 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   travel_pace TEXT, -- 旅行节奏偏好：relaxed(悠闲), moderate(适中), packed(紧凑)
   api_keys_encrypted TEXT,
   alibaba_bailian_api_key TEXT, -- 阿里百炼 API Key
-  xunfei_api_key TEXT, -- 科大讯飞语音识别 API Key
+  xunfei_api_key TEXT, -- 科大讯飞语音识别 API Key (已废弃，兼容旧版本)
+  xunfei_config TEXT, -- 科大讯飞完整配置 (新版本: appId, apiKey, apiSecret)
   amap_api_key TEXT, -- 高德地图 API Key
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()

@@ -98,7 +98,84 @@ export const ALIBABA_BAILIAN_CONFIG = {
 };
 
 /**
- * 保存科大讯飞 API Key
+ * 科大讯飞配置接口
+ */
+export interface XunfeiConfig {
+  appId: string;
+  apiKey: string;
+  apiSecret: string;
+}
+
+/**
+ * 保存科大讯飞配置
+ */
+export const saveXunfeiConfig = async (
+  userId: string,
+  config: XunfeiConfig
+): Promise<{ success: boolean; error?: string }> => {
+  try {
+    // 对配置进行编码
+    const encodedConfig = encodeApiKey(JSON.stringify(config));
+
+    const { error } = await supabase
+      .from('profiles')
+      // @ts-ignore - Supabase type issue
+      .update({ xunfei_config: encodedConfig })
+      .eq('id', userId);
+
+    if (error) {
+      console.error('保存科大讯飞配置失败:', error);
+      return { success: false, error: error.message };
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error('保存科大讯飞配置异常:', error);
+    return { success: false, error: String(error) };
+  }
+};
+
+/**
+ * 获取科大讯飞配置
+ */
+export const getXunfeiConfig = async (
+  userId: string
+): Promise<{ config: XunfeiConfig | null; error?: string }> => {
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('xunfei_config')
+      .eq('id', userId)
+      .single();
+
+    if (error) {
+      console.error('获取科大讯飞配置失败:', error);
+      return { config: null, error: error.message };
+    }
+
+    // @ts-ignore - Supabase type issue
+    if (data && data.xunfei_config) {
+      try {
+        // @ts-ignore - Supabase type issue
+        const decodedConfig = decodeApiKey(data.xunfei_config);
+        const config = JSON.parse(decodedConfig) as XunfeiConfig;
+        return { config };
+      } catch (e) {
+        console.error('解析科大讯飞配置失败:', e);
+        return { config: null, error: '配置解析失败' };
+      }
+    }
+
+    return { config: null };
+  } catch (error) {
+    console.error('获取科大讯飞配置异常:', error);
+    return { config: null, error: String(error) };
+  }
+};
+
+/**
+ * @deprecated 使用 saveXunfeiConfig 代替
+ * 保存科大讯飞 API Key (兼容旧版本)
  */
 export const saveXunfeiApiKey = async (
   userId: string,
@@ -126,7 +203,8 @@ export const saveXunfeiApiKey = async (
 };
 
 /**
- * 获取科大讯飞 API Key
+ * @deprecated 使用 getXunfeiConfig 代替
+ * 获取科大讯飞 API Key (兼容旧版本)
  */
 export const getXunfeiApiKey = async (
   userId: string

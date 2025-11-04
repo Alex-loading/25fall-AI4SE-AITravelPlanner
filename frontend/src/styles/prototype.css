@@ -20,7 +20,7 @@ body {
   background: var(--cream-bg);
   border: 1px solid #e8e1d9;
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .proto-header {
@@ -46,6 +46,7 @@ body {
   background: var(--cream-bg) !important;
   border-right: 1px solid #e8e1d9;
 }
+
 .proto-sider__brand {
   padding: 16px;
   font-weight: 700;
@@ -58,11 +59,13 @@ body {
   border: 1px solid #e8d8c3;
   border-radius: 6px;
 }
+
 .proto-panel__grid-bg {
-  background-image: linear-gradient(rgba(232,225,217,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(232,225,217,0.3) 1px, transparent 1px);
+  background-image: linear-gradient(rgba(232, 225, 217, 0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(232, 225, 217, 0.3) 1px, transparent 1px);
   background-size: 20px 20px;
   background-position: center center;
 }
+
 .proto-strip {
   height: 4px;
   background: repeating-linear-gradient(90deg, var(--accent-2) 0px, var(--accent-2) 8px, transparent 8px, transparent 16px);
@@ -77,12 +80,14 @@ body {
   border-radius: 4px;
   position: relative;
 }
+
 .mock-button:hover,
 .ant-btn.mock-button:hover {
   background: #f5ede3 !important;
   color: var(--ink) !important;
   border-color: var(--accent-3) !important;
 }
+
 .mock-button.secondary,
 .ant-btn.mock-button.secondary {
   background: #f5ede3;
@@ -111,16 +116,73 @@ body {
   display: block;
   position: relative;
 }
+
 .voice-button::after {
   content: '';
   position: absolute;
-  top: -8px; left: -8px; right: -8px; bottom: -8px;
+  top: -8px;
+  left: -8px;
+  right: -8px;
+  bottom: -8px;
   border: 1px dashed var(--accent-2);
   border-radius: 50%;
   animation: rotate 20s linear infinite;
 }
-.voice-button:hover { transform: scale(1.05); background: var(--cream-bg); }
-@keyframes rotate { from { transform: rotate(0deg);} to { transform: rotate(360deg);} }
+
+.voice-button:hover {
+  transform: scale(1.05);
+  background: var(--cream-bg);
+}
+
+.voice-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.voice-button.recording {
+  background: #ffe4e4;
+  border-color: #ff6b6b;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.voice-button.recording::after {
+  border-color: #ff6b6b;
+  animation: rotate 20s linear infinite, pulse-border 1.5s ease-in-out infinite;
+}
+
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes pulse-border {
+
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
 
 /* 地图占位 */
 .map-mockup {
@@ -130,14 +192,21 @@ body {
   color: var(--ink-2);
   border-radius: 4px;
   border: 1px dashed var(--accent-2);
-  display: flex; align-items: center; justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: relative;
 }
+
 .map-mockup::before {
   content: '';
-  position: absolute; top: 10px; right: 10px; width: 40px; height: 40px;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
   background: linear-gradient(45deg, transparent 48%, var(--accent-2) 48%, var(--accent-2) 52%, transparent 52%),
-              linear-gradient(-45deg, transparent 48%, var(--accent-2) 48%, var(--accent-2) 52%, transparent 52%);
+    linear-gradient(-45deg, transparent 48%, var(--accent-2) 48%, var(--accent-2) 52%, transparent 52%);
   opacity: .5;
 }
 
@@ -149,35 +218,86 @@ body {
   position: relative;
   overflow: hidden;
 }
-.stat-card .proto-strip { position: absolute; top: 0; left: 0; right: 0; }
+
+.stat-card .proto-strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
 
 /* 时间线 */
-.timeline { position: relative; padding-left: 40px; }
+.timeline {
+  position: relative;
+  padding-left: 40px;
+}
+
 .timeline::before {
-  content: ''; position: absolute; left: 15px; top: 0; bottom: 0; width: 1px;
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
   background: var(--accent-2);
   background-image: repeating-linear-gradient(0deg, var(--accent-2) 0px, var(--accent-2) 4px, transparent 4px, transparent 8px);
 }
+
 .timeline-item {
-  margin-bottom: 20px; background: var(--cream-bg);
-  border: 1px solid #e8d8c3; border-radius: 4px; padding: 16px; position: relative;
+  margin-bottom: 20px;
+  background: var(--cream-bg);
+  border: 1px solid #e8d8c3;
+  border-radius: 4px;
+  padding: 16px;
+  position: relative;
 }
+
 .timeline-item::before {
-  content: ''; position: absolute; left: -33px; top: 20px; width: 12px; height: 12px; border-radius: 50%;
-  background: var(--cream-bg); border: 2px solid var(--accent-2);
+  content: '';
+  position: absolute;
+  left: -33px;
+  top: 20px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--cream-bg);
+  border: 2px solid var(--accent-2);
 }
+
 .timeline-item::after {
-  content: ''; position: absolute; left: -29px; top: 24px; width: 20px; height: 1px;
+  content: '';
+  position: absolute;
+  left: -29px;
+  top: 24px;
+  width: 20px;
+  height: 1px;
   background: var(--accent-2);
   background-image: repeating-linear-gradient(90deg, var(--accent-2) 0px, var(--accent-2) 4px, transparent 4px, transparent 8px);
 }
 
 /* 费用网格 */
-.cost-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
-.cost-item { background: var(--cream-bg); border: 1px solid #e8d8c3; border-radius: 4px; text-align: center; padding: 20px; position: relative; }
-.cost-item::before {
-  content: ''; position: absolute; top: -4px; left: 50%; transform: translateX(-50%);
-  width: 30px; height: 8px; background: repeating-linear-gradient(90deg, var(--accent-2) 0px, var(--accent-2) 4px, transparent 4px, transparent 8px);
+.cost-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
 }
 
+.cost-item {
+  background: var(--cream-bg);
+  border: 1px solid #e8d8c3;
+  border-radius: 4px;
+  text-align: center;
+  padding: 20px;
+  position: relative;
+}
 
+.cost-item::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 8px;
+  background: repeating-linear-gradient(90deg, var(--accent-2) 0px, var(--accent-2) 4px, transparent 4px, transparent 8px);
+}
