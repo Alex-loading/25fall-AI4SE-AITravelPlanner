@@ -1,54 +1,50 @@
 /**
  * 阿里百炼 LLM API 调用服务
- * 用于调用阿里百炼平台的大模型服务
+ * 使用百炼应用 API 调用大模型服务
+ * 参考：https://help.aliyun.com/zh/model-studio/developer-reference/use-qwen-by-calling-api
  */
 
 import { getAlibabaBailianApiKey, ALIBABA_BAILIAN_CONFIG } from './apiKeyService';
+import type { TripPlanResponse, CreatePlanFormData } from '../types/travelPlan.types';
 
-export interface AlibabaBailianRequest {
-  model: string;
+// 应用 API 请求接口（官方格式）
+export interface AlibabaBailianAppRequest {
   input: {
-    messages: Array<{
-      role: 'system' | 'user' | 'assistant';
-      content: string;
-    }>;
+    prompt: string;
   };
   parameters?: {
-    result_format?: 'text' | 'message';
-    max_tokens?: number;
-    temperature?: number;
-    top_p?: number;
+    [key: string]: any;
+  };
+  debug?: {
+    [key: string]: any;
   };
 }
 
-export interface AlibabaBailianResponse {
+// 应用 API 响应接口（官方格式）
+export interface AlibabaBailianAppResponse {
   output: {
-    text?: string;
+    text: string;
     finish_reason?: string;
-    choices?: Array<{
-      message: {
-        role: string;
-        content: string;
-      };
-      finish_reason: string;
-    }>;
   };
-  usage: {
-    input_tokens: number;
-    output_tokens: number;
-    total_tokens: number;
+  usage?: {
+    models?: Array<{
+      input_tokens: number;
+      output_tokens: number;
+      model_name: string;
+    }>;
   };
   request_id: string;
 }
 
 /**
- * 调用阿里百炼 LLM API
+ * 调用阿里百炼应用 API（官方推荐方式）
+ * @param userId 用户ID
+ * @param prompt 用户输入的提示词
+ * @returns 返回 API 响应结果
  */
 export const callAlibabaBailianAPI = async (
   userId: string,
-  prompt: string,
-  systemPrompt?: string,
-  model: string = 'qwen-turbo'
+  prompt: string
 ): Promise<{ success: boolean; data?: string; error?: string }> => {
   try {
     // 获取用户的API Key
@@ -61,42 +57,24 @@ export const callAlibabaBailianAPI = async (
       };
     }
 
-    // 构建请求消息
-    const messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [];
+    // 构建应用 API URL（使用应用 ID）
+    const url = `https://dashscope.aliyuncs.com/api/v1/apps/${ALIBABA_BAILIAN_CONFIG.APP_ID}/completion`;
 
-    if (systemPrompt) {
-      messages.push({
-        role: 'system',
-        content: systemPrompt
-      });
-    }
-
-    messages.push({
-      role: 'user',
-      content: prompt
-    });
-
-    // 构建请求体
-    const requestBody: AlibabaBailianRequest = {
-      model: model,
+    // 构建请求体（按照官方格式）
+    const requestBody: AlibabaBailianAppRequest = {
       input: {
-        messages: messages
+        prompt: prompt
       },
-      parameters: {
-        result_format: 'message',
-        max_tokens: 2000,
-        temperature: 0.7,
-        top_p: 0.9
-      }
+      parameters: {},
+      debug: {}
     };
 
-    // 发送请求到阿里百炼API
-    const response = await fetch(ALIBABA_BAILIAN_CONFIG.API_ENDPOINT, {
+    // 发送请求到阿里百炼应用 API
+    const response = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${apiKey}`,
-        'X-DashScope-App-Id': ALIBABA_BAILIAN_CONFIG.APP_ID
+        'Authorization': `Bearer ${apiKey}`
       },
       body: JSON.stringify(requestBody)
     });
@@ -110,21 +88,21 @@ export const callAlibabaBailianAPI = async (
       };
     }
 
-    const result: AlibabaBailianResponse = await response.json();
+    const result: AlibabaBailianAppResponse = await response.json();
 
     // 提取响应内容
-    let content = '';
-    if (result.output.choices && result.output.choices.length > 0) {
-      content = result.output.choices[0].message.content;
-    } else if (result.output.text) {
-      content = result.output.text;
-    }
+    const content = result.output?.text || '';
 
     if (!content) {
       return {
         success: false,
         error: '未能从API响应中提取内容'
       };
+    }
+
+    console.log('✓ 百炼 API 调用成功, request_id:', result.request_id);
+    if (result.usage?.models) {
+      console.log('Token 使用:', result.usage.models);
     }
 
     return {
@@ -150,8 +128,13 @@ export const generateTravelPlan = async (
   days: number,
   preferences?: string[]
 ): Promise<{ success: boolean; data?: string; error?: string }> => {
-  const systemPrompt = `你是一个专业的旅行规划助手，擅长根据用户需求制定详细的旅行计划。
-请根据用户提供的目的地、天数和偏好，生成一份详细的旅行计划，包括：
+  let prompt = `请帮我制定一份${destination}的${days}天旅行计划。`;
+
+  if (preferences && preferences.length > 0) {
+    prompt += `\n我的旅行偏好包括：${preferences.join('、')}。`;
+  }
+
+  prompt += `\n\n请生成详细的旅行计划，包括：
 1. 每日行程安排
 2. 推荐景点和活动
 3. 美食推荐
@@ -160,13 +143,7 @@ export const generateTravelPlan = async (
 
 请用清晰、友好的语言回复，使用Markdown格式组织内容。`;
 
-  let userPrompt = `请帮我制定一份${destination}的${days}天旅行计划。`;
-
-  if (preferences && preferences.length > 0) {
-    userPrompt += `\n我的旅行偏好包括：${preferences.join('、')}。`;
-  }
-
-  return await callAlibabaBailianAPI(userId, userPrompt, systemPrompt, 'qwen-turbo');
+  return await callAlibabaBailianAPI(userId, prompt);
 };
 
 /**
@@ -177,7 +154,76 @@ export const chatWithAssistant = async (
   question: string,
   context?: string
 ): Promise<{ success: boolean; data?: string; error?: string }> => {
-  const systemPrompt = context || '你是一个友好、专业的AI助手，专门帮助用户解答旅行相关的问题。';
+  let prompt = question;
+  
+  if (context) {
+    prompt = `${context}\n\n${question}`;
+  }
 
-  return await callAlibabaBailianAPI(userId, question, systemPrompt, 'qwen-turbo');
+  return await callAlibabaBailianAPI(userId, prompt);
+};
+
+/**
+ * 生成结构化旅行方案
+ * 基于用户输入生成完整的JSON格式旅行计划
+ */
+export const generateStructuredTravelPlan = async (
+  userId: string,
+  formData: CreatePlanFormData
+): Promise<{ success: boolean; data?: TripPlanResponse; error?: string }> => {
+  
+  // 构建完整的 prompt（包含 system 指令和 user 输入）
+  const fullPrompt = `目的地：${formData.destination}，出发日期：${formData.departure_date}，出行天数：${formData.total_days}天，预算：${formData.budget}元，同行人数：${formData.travelers_count}人${formData.preferences ? `，偏好和备注：${formData.preferences}` : '，'}请直接输出JSON格式的旅行计划，不要包含任何其他文字说明。`;
+
+  try {
+    const result = await callAlibabaBailianAPI(userId, fullPrompt);
+
+    if (!result.success || !result.data) {
+      return {
+        success: false,
+        error: result.error || '生成旅行计划失败'
+      };
+    }
+
+    // 清理可能的markdown代码块标记
+    let jsonText = result.data.trim();
+    
+    // 移除可能的markdown代码块
+    if (jsonText.startsWith('```json')) {
+      jsonText = jsonText.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+    } else if (jsonText.startsWith('```')) {
+      jsonText = jsonText.replace(/^```\s*/, '').replace(/\s*```$/, '');
+    }
+
+    // 解析JSON
+    try {
+      const planData: TripPlanResponse = JSON.parse(jsonText);
+      
+      // 验证数据结构
+      if (!planData.trip_plan || !planData.trip_plan.meta_info || !planData.trip_plan.daily_itinerary) {
+        return {
+          success: false,
+          error: '生成的旅行计划格式不正确'
+        };
+      }
+
+      return {
+        success: true,
+        data: planData
+      };
+    } catch (parseError) {
+      console.error('解析JSON失败:', parseError);
+      console.error('原始响应:', result.data);
+      return {
+        success: false,
+        error: `解析旅行计划失败: ${parseError instanceof Error ? parseError.message : '未知错误'}`
+      };
+    }
+  } catch (error) {
+    console.error('生成旅行计划异常:', error);
+    return {
+      success: false,
+      error: `生成失败: ${error instanceof Error ? error.message : String(error)}`
+    };
+  }
 };

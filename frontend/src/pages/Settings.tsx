@@ -15,6 +15,8 @@ import {
   getXunfeiConfig,
   saveAmapApiKey,
   getAmapApiKey,
+  saveAmapSecurityKey,
+  getAmapSecurityKey,
   validateApiKey,
   ALIBABA_BAILIAN_CONFIG,
   type XunfeiConfig
@@ -36,14 +38,17 @@ function SettingsPage() {
   const [apiKeyLoading, setApiKeyLoading] = useState(false);
   const [xunfeiKeyLoading, setXunfeiKeyLoading] = useState(false);
   const [amapKeyLoading, setAmapKeyLoading] = useState(false);
+  const [amapSecurityKeyLoading, setAmapSecurityKeyLoading] = useState(false);
   const [form] = Form.useForm();
   const [preferencesForm] = Form.useForm();
   const [apiKeyForm] = Form.useForm();
   const [xunfeiKeyForm] = Form.useForm();
   const [amapKeyForm] = Form.useForm();
+  const [amapSecurityKeyForm] = Form.useForm();
   const [hasApiKey, setHasApiKey] = useState(false);
   const [hasXunfeiKey, setHasXunfeiKey] = useState(false);
   const [hasAmapKey, setHasAmapKey] = useState(false);
+  const [hasAmapSecurityKey, setHasAmapSecurityKey] = useState(false);
 
   // 加载用户资料
   useEffect(() => {
@@ -123,6 +128,9 @@ function SettingsPage() {
 
       const { apiKey: amapKey } = await getAmapApiKey(user.id);
       setHasAmapKey(!!amapKey);
+
+      const { securityKey: amapSecKey } = await getAmapSecurityKey(user.id);
+      setHasAmapSecurityKey(!!amapSecKey);
     };
 
     loadApiKeyStatus();
@@ -277,17 +285,45 @@ function SettingsPage() {
       const result = await saveAmapApiKey(user.id, values.apiKey);
 
       if (result.success) {
-        message.success('高德地图 API Key保存成功');
+        message.success('高德地图 Web Key保存成功');
         setHasAmapKey(true);
         amapKeyForm.resetFields();
       } else {
         message.error(`保存失败: ${result.error}`);
       }
     } catch (error) {
-      console.error('保存高德地图API Key异常:', error);
+      console.error('保存高德地图Web Key异常:', error);
       message.error('保存失败，请重试');
     } finally {
       setAmapKeyLoading(false);
+    }
+  };
+
+  // 保存高德地图安全密钥
+  const handleSaveAmapSecurityKey = async (values: { securityKey: string }) => {
+    if (!user) return;
+
+    if (!validateApiKey(values.securityKey)) {
+      message.error('请输入有效的安全密钥');
+      return;
+    }
+
+    setAmapSecurityKeyLoading(true);
+    try {
+      const result = await saveAmapSecurityKey(user.id, values.securityKey);
+
+      if (result.success) {
+        message.success('高德地图安全密钥保存成功');
+        setHasAmapSecurityKey(true);
+        amapSecurityKeyForm.resetFields();
+      } else {
+        message.error(`保存失败: ${result.error}`);
+      }
+    } catch (error) {
+      console.error('保存高德地图安全密钥异常:', error);
+      message.error('保存失败，请重试');
+    } finally {
+      setAmapSecurityKeyLoading(false);
     }
   };
 
@@ -505,29 +541,37 @@ function SettingsPage() {
           description={
             <div>
               <p><strong>用途:</strong> 地图展示、路线规划、地点搜索</p>
-              <p style={{ marginBottom: 0 }}><strong>状态:</strong> {hasAmapKey ? '✅ 已配置' : '❌ 未配置'}</p>
+              <p><strong>重要:</strong> 2021年12月2日后申请的Key需要同时配置Web Key和安全密钥</p>
+              <p style={{ marginBottom: 0 }}>
+                <strong>Web Key状态:</strong> {hasAmapKey ? '✅ 已配置' : '❌ 未配置'}
+                <br />
+                <strong>安全密钥状态:</strong> {hasAmapSecurityKey ? '✅ 已配置' : '❌ 未配置'}
+              </p>
             </div>
           }
-          type="info"
+          type={hasAmapKey && hasAmapSecurityKey ? 'success' : 'warning'}
           showIcon
           style={{ marginBottom: 16 }}
         />
+
+        {/* Web Key 表单 */}
         <Form
           form={amapKeyForm}
           layout="vertical"
           onFinish={handleSaveAmapKey}
+          style={{ marginBottom: 16 }}
         >
           <Form.Item
-            label="🗺️ 高德地图 API Key"
+            label="🗺️ 高德地图 Web Key (JS API Key)"
             name="apiKey"
             rules={[
-              { required: true, message: '请输入API Key' },
-              { min: 10, message: 'API Key长度不能少于10个字符' }
+              { required: true, message: '请输入Web Key' },
+              { min: 10, message: 'Web Key长度不能少于10个字符' }
             ]}
-            tooltip="用于地图服务、路线规划和地点搜索"
+            tooltip="用于加载高德地图JS API SDK"
           >
             <Input.Password
-              placeholder="请输入高德地图 API Key"
+              placeholder="请输入高德地图 Web Key"
               autoComplete="off"
             />
           </Form.Item>
@@ -537,9 +581,54 @@ function SettingsPage() {
             loading={amapKeyLoading}
             block
           >
-            💾 保存高德地图 API Key
+            💾 保存高德地图 Web Key
           </Button>
         </Form>
+
+        {/* 安全密钥表单 */}
+        <Form
+          form={amapSecurityKeyForm}
+          layout="vertical"
+          onFinish={handleSaveAmapSecurityKey}
+        >
+          <Form.Item
+            label="🔐 高德地图安全密钥 (securityJsCode)"
+            name="securityKey"
+            rules={[
+              { required: true, message: '请输入安全密钥' },
+              { min: 10, message: '安全密钥长度不能少于10个字符' }
+            ]}
+            tooltip="2021年12月2日后申请的Key必须配置，用于SDK安全验证"
+          >
+            <Input.Password
+              placeholder="请输入高德地图安全密钥"
+              autoComplete="off"
+            />
+          </Form.Item>
+          <Button
+            type="primary"
+            htmlType="submit"
+            loading={amapSecurityKeyLoading}
+            block
+          >
+            💾 保存高德地图安全密钥
+          </Button>
+        </Form>
+
+        <Alert
+          message="如何获取高德地图密钥？"
+          description={
+            <div>
+              <p>1. 访问 <a href="https://console.amap.com/" target="_blank" rel="noopener noreferrer">高德开放平台控制台</a></p>
+              <p>2. 创建应用并添加 Web服务(JS API) 类型的Key</p>
+              <p>3. 在应用详情中可以看到 Web Key 和 安全密钥(securityJsCode)</p>
+              <p style={{ marginBottom: 0 }}>4. 将两个密钥分别填入上方表单并保存</p>
+            </div>
+          }
+          type="info"
+          showIcon
+          style={{ marginTop: 16 }}
+        />
       </Card>
     </div>
   );

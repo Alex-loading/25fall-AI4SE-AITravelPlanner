@@ -1,16 +1,27 @@
-import { Button, Card, Col, DatePicker, Form, Input, InputNumber, Row, Typography, message, Alert } from 'antd';
+import { Button, Card, Col, DatePicker, Form, Input, InputNumber, Row, Typography, message, Alert, Spin } from 'antd';
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { initXfyunService } from '../services/xfyunService';
 import { getXunfeiConfig } from '../services/apiKeyService';
+import { generateStructuredTravelPlan } from '../services/alibabaService';
+import { supabase, type Inserts } from '../services/supabase';
 import { useAuthStore } from '../stores/authStore';
+import type { Database } from '../types/database.types';
+import type { CreatePlanFormData, TripPlanResponse } from '../types/travelPlan.types';
+import dayjs, { Dayjs } from 'dayjs';
 
 const { TextArea } = Input;
 
+type TravelPlanRow = Database['public']['Tables']['travel_plans']['Row'];
+
 function CreatePlanPage() {
   const user = useAuthStore((s) => s.user);
+  const navigate = useNavigate();
+  const [form] = Form.useForm();
   const [isRecording, setIsRecording] = useState(false);
   const [recognizedText, setRecognizedText] = useState('');
   const [error, setError] = useState('');
+  const [isGenerating, setIsGenerating] = useState(false);
   const [xfyunService, setXfyunService] = useState<ReturnType<typeof initXfyunService> | null>(null);
 
   useEffect(() => {
@@ -103,6 +114,157 @@ function CreatePlanPage() {
       }
     }
   };
+
+  // 解析语音识别文本并填充表单
+  const parseVoiceInput = (text: string) => {
+    // 简单的文本解析逻辑
+    const formValues: any = {};
+
+    // 提取目的地
+    const destMatch = text.match(/(?:去|到|想去)([^，,。\s]+)/);
+    if (destMatch) {
+      formValues.destination = destMatch[1];
+    }
+
+    // 提取天数
+    const daysMatch = text.match(/(\d+)\s*天/);
+    if (daysMatch) {
+      formValues.total_days = parseInt(daysMatch[1]);
+    }
+
+    // 提取预算
+    const budgetMatch = text.match(/(?:预算|花费|费用)(?:大概|大约|约)?(\d+)(?:元|万)?/);
+    if (budgetMatch) {
+      let budget = parseInt(budgetMatch[1]);
+      if (text.includes('万')) {
+        budget = budget * 10000;
+      }
+      formValues.budget = budget;
+    }
+
+    // 提取人数
+    const peopleMatch = text.match(/(\d+)\s*(?:人|个人)/);
+    if (peopleMatch) {
+      formValues.travelers_count = parseInt(peopleMatch[1]);
+    }
+
+    // 提取偏好（剩余的描述性文本）
+    formValues.preferences = text;
+
+    // 设置默认出发日期为明天
+    formValues.departure_date = dayjs().add(1, 'day');
+
+    form.setFieldsValue(formValues);
+  };
+
+  // 通过语音输入生成行程
+  const handleGenerateFromVoice = async () => {
+    if (!recognizedText) {
+      message.warning('请先进行语音输入');
+      return;
+    }
+
+    if (!user) {
+      message.error('请先登录');
+      return;
+    }
+
+    // 解析语音文本
+    parseVoiceInput(recognizedText);
+
+    message.success('已自动填充表单，请检查并补充信息后生成行程');
+  };
+
+  // 保存旅行计划到数据库
+  const saveTravelPlan = async (planData: TripPlanResponse): Promise<TravelPlanRow> => {
+    if (!user) {
+      throw new Error('用户未登录');
+    }
+
+    const { trip_plan } = planData;
+    const { meta_info } = trip_plan;
+
+    // 计算结束日期
+    const startDate = new Date(meta_info.departure_date);
+    const endDate = new Date(startDate);
+    endDate.setDate(endDate.getDate() + meta_info.total_days - 1);
+
+    // 构建插入数据
+    const insertData: Inserts<'travel_plans'> = {
+      user_id: user.id,
+      title: `${meta_info.destination}${meta_info.total_days}日游`,
+      destination: meta_info.destination,
+      start_date: meta_info.departure_date,
+      end_date: endDate.toISOString().split('T')[0],
+      plan_data: planData as any
+    };
+
+    // 插入数据库
+    const { data, error } = await supabase
+      .from('travel_plans')
+      .insert(insertData as any)
+      .select()
+      .single();
+
+    if (error) {
+      throw error;
+    }
+
+    return data as TravelPlanRow;
+  };
+
+  // 表单提交处理
+  const handleFormSubmit = async (values: any) => {
+    if (!user) {
+      message.error('请先登录');
+      return;
+    }
+
+    setIsGenerating(true);
+    setError('');
+
+    try {
+      // 构建表单数据
+      const formData: CreatePlanFormData = {
+        destination: values.destination,
+        departure_date: values.departure_date.format('YYYY-MM-DD'),
+        total_days: values.total_days,
+        budget: values.budget,
+        travelers_count: values.travelers_count,
+        preferences: values.preferences
+      };
+
+      // 调用API生成旅行计划
+      message.loading({ content: '正在生成旅行计划，请稍候...', key: 'generating', duration: 0 });
+
+      const result = await generateStructuredTravelPlan(user.id, formData);
+
+      message.destroy('generating');
+
+      if (!result.success || !result.data) {
+        throw new Error(result.error || '生成旅行计划失败');
+      }
+
+      // 保存到数据库
+      const savedPlan = await saveTravelPlan(result.data);
+
+      message.success('旅行计划生成成功！');
+
+      // 跳转到详情页
+      setTimeout(() => {
+        navigate(`/itinerary/${savedPlan.id}`);
+      }, 500);
+
+    } catch (err) {
+      console.error('生成旅行计划失败:', err);
+      const errorMsg = err instanceof Error ? err.message : '生成失败，请重试';
+      setError(errorMsg);
+      message.error(errorMsg);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   return (
     <div>
       <Typography.Title level={4}>✨ 创建旅行行程</Typography.Title>
@@ -113,7 +275,7 @@ function CreatePlanPage() {
           <button
             className={`voice-button ${isRecording ? 'recording' : ''}`}
             onClick={handleVoiceClick}
-            disabled={!xfyunService}
+            disabled={!xfyunService || isGenerating}
           >
             {isRecording ? '🔴' : '🎤'}
           </button>
@@ -166,52 +328,127 @@ function CreatePlanPage() {
                 resize: 'vertical',
                 padding: 0,
               }}
+              disabled={isGenerating}
             />
           </div>
         )}
 
-        <Button block className="mock-button" type="default">🤖 生成行程方案</Button>
+        <Button
+          block
+          className="mock-button"
+          type="default"
+          onClick={handleGenerateFromVoice}
+          disabled={!recognizedText || isGenerating}
+        >
+          🤖 智能填充表单
+        </Button>
       </Card>
 
       <Typography.Title level={5}>表单填写方式</Typography.Title>
-      <Form layout="vertical" style={{ marginTop: 12 }} className="mock-input">
-        <Row gutter={16}>
-          <Col xs={24} md={8}>
-            <Form.Item label="🎯 目的地" required>
-              <Input placeholder="例如：日本东京" />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={8}>
-            <Form.Item label="📅 出行日期" required>
-              <DatePicker style={{ width: '100%' }} />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={8}>
-            <Form.Item label="⏰ 出行天数" required>
-              <InputNumber min={1} style={{ width: '100%' }} placeholder="例如：5" />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={8}>
-            <Form.Item label="💰 旅行预算" required>
-              <InputNumber min={0} style={{ width: '100%' }} placeholder="例如：10000" />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={8}>
-            <Form.Item label="👥 同行人数" required>
-              <InputNumber min={1} style={{ width: '100%' }} placeholder="例如：2" />
-            </Form.Item>
-          </Col>
-          <Col xs={24} md={16}>
-            <Form.Item label="📝 补充信息">
-              <TextArea
-                rows={4}
-                placeholder="例如：喜欢美食和动漫，带孩子出行，希望安排一些亲子活动..."
-              />
-            </Form.Item>
-          </Col>
-        </Row>
-        <Button size="large" className="mock-button">🚀 开始规划</Button>
-      </Form>
+      <Spin spinning={isGenerating} tip="正在生成旅行计划...">
+        <Form
+          form={form}
+          layout="vertical"
+          style={{ marginTop: 12 }}
+          className="mock-input"
+          onFinish={handleFormSubmit}
+          initialValues={{
+            travelers_count: 1,
+            departure_date: dayjs().add(1, 'day')
+          }}
+        >
+          <Row gutter={16}>
+            <Col xs={24} md={8}>
+              <Form.Item
+                label="🎯 目的地"
+                name="destination"
+                rules={[{ required: true, message: '请输入目的地' }]}
+              >
+                <Input placeholder="例如：日本东京" disabled={isGenerating} />
+              </Form.Item>
+            </Col>
+            <Col xs={24} md={8}>
+              <Form.Item
+                label="📅 出行日期"
+                name="departure_date"
+                rules={[{ required: true, message: '请选择出行日期' }]}
+              >
+                <DatePicker
+                  style={{ width: '100%' }}
+                  disabled={isGenerating}
+                  disabledDate={(current) => current && current < dayjs().startOf('day')}
+                />
+              </Form.Item>
+            </Col>
+            <Col xs={24} md={8}>
+              <Form.Item
+                label="⏰ 出行天数"
+                name="total_days"
+                rules={[{ required: true, message: '请输入出行天数' }]}
+              >
+                <InputNumber
+                  min={1}
+                  max={30}
+                  style={{ width: '100%' }}
+                  placeholder="例如：5"
+                  disabled={isGenerating}
+                />
+              </Form.Item>
+            </Col>
+            <Col xs={24} md={8}>
+              <Form.Item
+                label="💰 旅行预算（元）"
+                name="budget"
+                rules={[{ required: true, message: '请输入旅行预算' }]}
+              >
+                <InputNumber
+                  min={0}
+                  style={{ width: '100%' }}
+                  placeholder="例如：10000"
+                  disabled={isGenerating}
+                />
+              </Form.Item>
+            </Col>
+            <Col xs={24} md={8}>
+              <Form.Item
+                label="👥 同行人数"
+                name="travelers_count"
+                rules={[{ required: true, message: '请输入同行人数' }]}
+              >
+                <InputNumber
+                  min={1}
+                  max={20}
+                  style={{ width: '100%' }}
+                  placeholder="例如：2"
+                  disabled={isGenerating}
+                />
+              </Form.Item>
+            </Col>
+            <Col xs={24} md={16}>
+              <Form.Item
+                label="📝 补充信息"
+                name="preferences"
+              >
+                <TextArea
+                  rows={4}
+                  placeholder="例如：喜欢美食和动漫，带孩子出行，希望安排一些亲子活动..."
+                  disabled={isGenerating}
+                />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Button
+            type="primary"
+            size="large"
+            htmlType="submit"
+            className="mock-button"
+            loading={isGenerating}
+            disabled={isGenerating}
+          >
+            🚀 开始规划
+          </Button>
+        </Form>
+      </Spin>
     </div>
   );
 }

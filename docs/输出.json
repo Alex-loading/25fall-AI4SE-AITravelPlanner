@@ -1,0 +1,277 @@
+{
+    "trip_plan": {
+        "meta_info": {
+            "destination": "南京",
+            "total_days": 2,
+            "departure_date": "2025-11-05",
+            "budget": {
+                "total": 1600,
+                "currency": "CNY",
+                "breakdown": {
+                    "accommodation": 400,
+                    "transportation": 300,
+                    "food": 400,
+                    "attractions": 300,
+                    "shopping": 200
+                }
+            },
+            "travelers": {
+                "count": 2,
+                "preferences": [
+                    "约会"
+                ]
+            }
+        },
+        "daily_itinerary": [
+            {
+                "day": 1,
+                "date": "2025-11-05",
+                "theme": "穿越历史与浪漫之旅",
+                "nodes": [
+                    {
+                        "node_id": "d1_n1",
+                        "type": "transportation",
+                        "time": "09:00-09:30",
+                        "title": "抵达南京南站 → 入住酒店",
+                        "transportation_detail": {
+                            "mode": "taxi",
+                            "departure": {
+                                "location": "南京南站",
+                                "time": "09:00",
+                                "coordinates": {
+                                    "longitude": 118.77807,
+                                    "latitude": 32.060255
+                                }
+                            },
+                            "arrival": {
+                                "location": "夫子庙附近酒店",
+                                "time": "09:30",
+                                "coordinates": {
+                                    "longitude": 118.79657,
+                                    "latitude": 32.02652
+                                }
+                            },
+                            "description": "乘坐出租车，约15公里，车程30分钟",
+                            "estimated_cost": 50
+                        }
+                    },
+                    {
+                        "node_id": "d1_n2",
+                        "type": "accommodation",
+                        "time": "09:30-10:00",
+                        "title": "入住酒店",
+                        "accommodation_detail": {
+                            "hotel_name": "夫子庙亚朵酒店",
+                            "type": "精品酒店",
+                            "coordinates": {
+                                "longitude": 118.79657,
+                                "latitude": 32.02652
+                            },
+                            "address": "江苏省南京市秦淮区建康路1号",
+                            "check_in_date": "2025-11-05",
+                            "check_out_date": "2025-11-06",
+                            "nights": 1,
+                            "room_type": "大床房",
+                            "price_per_night": 200,
+                            "total_cost": 400,
+                            "rating": 4.6,
+                            "amenities": [
+                                "免费WiFi",
+                                "24小时热水",
+                                "独立卫浴"
+                            ],
+                            "notes": "建议提前预订，位置优越，靠近夫子庙"
+                        }
+                    },
+                    {
+                        "node_id": "d1_n3",
+                        "type": "attraction",
+                        "time": "10:30-13:30",
+                        "title": "南京博物院",
+                        "attraction_detail": {
+                            "name": "南京博物院",
+                            "coordinates": {
+                                "longitude": 118.82975,
+                                "latitude": 32.05827
+                            },
+                            "address": "江苏省南京市玄武区中山东路321号",
+                            "category": "博物馆",
+                            "ticket_price": 0,
+                            "opening_hours": "09:00-17:00",
+                            "recommended_duration": 180,
+                            "highlights": [
+                                "历史馆",
+                                "特展馆",
+                                "民国馆"
+                            ],
+                            "rating": 4.7,
+                            "amap_link": "https://uri.amap.com/marker?position=118.829750,32.058270&name=南京博物院&src=myapp&coordinate=gaode&callnative=1",
+                            "tips": [
+                                "提前预约免费门票",
+                                "重点参观历史馆和特展馆"
+                            ],
+                            "estimated_cost": 0
+                        }
+                    },
+                    {
+                        "node_id": "d1_n4",
+                        "type": "food",
+                        "time": "13:30-14:30",
+                        "title": "午餐·文德食府",
+                        "food_detail": {
+                            "restaurant_name": "文德食府",
+                            "cuisine_type": "金陵菜",
+                            "coordinates": {
+                                "longitude": 118.79802,
+                                "latitude": 32.02619
+                            },
+                            "address": "江苏省南京市秦淮区夫子庙步行街",
+                            "recommended_dishes": [
+                                "金陵盐水鸭",
+                                "狮子头"
+                            ],
+                            "price_range": "50-80元/人",
+                            "estimated_cost": 150,
+                            "rating": 4.4,
+                            "opening_hours": "11:00-21:00",
+                            "booking_required": false,
+                            "amap_link": "https://uri.amap.com/marker?position=118.798020,32.026190&name=文德食府&src=myapp&coordinate=gaode&callnative=1",
+                            "notes": "推荐坐在雕花窗边，欣赏秦淮河风光"
+                        }
+                    }
+                ]
+            },
+            {
+                "day": 2,
+                "date": "2025-11-06",
+                "theme": "山水与文化交融",
+                "nodes": [
+                    {
+                        "node_id": "d2_n1",
+                        "type": "attraction",
+                        "time": "09:00-11:00",
+                        "title": "中山陵",
+                        "attraction_detail": {
+                            "name": "中山陵",
+                            "coordinates": {
+                                "longitude": 118.8604,
+                                "latitude": 32.06145
+                            },
+                            "address": "江苏省南京市玄武区钟山风景区",
+                            "category": "历史遗迹",
+                            "ticket_price": 0,
+                            "opening_hours": "08:30-17:00",
+                            "recommended_duration": 120,
+                            "highlights": [
+                                "博爱广场",
+                                "祭堂",
+                                "碑亭"
+                            ],
+                            "rating": 4.6,
+                            "amap_link": "https://uri.amap.com/marker?position=118.860400,32.061450&name=中山陵&src=myapp&coordinate=gaode&callnative=1",
+                            "tips": [
+                                "建议提前预约",
+                                "避开人流高峰"
+                            ],
+                            "estimated_cost": 0
+                        }
+                    },
+                    {
+                        "node_id": "d2_n2",
+                        "type": "food",
+                        "time": "11:30-12:30",
+                        "title": "午餐·金陵家宴",
+                        "food_detail": {
+                            "restaurant_name": "金陵家宴",
+                            "cuisine_type": "南京菜",
+                            "coordinates": {
+                                "longitude": 118.79793,
+                                "latitude": 32.02701
+                            },
+                            "address": "江苏省南京市秦淮区夫子庙步行街",
+                            "recommended_dishes": [
+                                "沙律牛排",
+                                "老南京桂花排骨"
+                            ],
+                            "price_range": "60-100元/人",
+                            "estimated_cost": 150,
+                            "rating": 4.5,
+                            "opening_hours": "11:00-22:00",
+                            "booking_required": false,
+                            "amap_link": "https://uri.amap.com/marker?position=118.797930,32.027010&name=金陵家宴&src=myapp&coordinate=gaode&callnative=1",
+                            "notes": "适合情侣用餐，环境优雅"
+                        }
+                    },
+                    {
+                        "node_id": "d2_n3",
+                        "type": "attraction",
+                        "time": "13:00-15:00",
+                        "title": "夫子庙·秦淮河游船",
+                        "attraction_detail": {
+                            "name": "夫子庙·秦淮河游船",
+                            "coordinates": {
+                                "longitude": 118.7978,
+                                "latitude": 32.02549
+                            },
+                            "address": "江苏省南京市秦淮区夫子庙景区",
+                            "category": "水上活动",
+                            "ticket_price": 80,
+                            "opening_hours": "10:00-22:00",
+                            "recommended_duration": 120,
+                            "highlights": [
+                                "夜游秦淮河",
+                                "古建筑灯光秀"
+                            ],
+                            "rating": 4.5,
+                            "amap_link": "https://uri.amap.com/marker?position=118.797800,32.025490&name=夫子庙·秦淮河游船&src=myapp&coordinate=gaode&callnative=1",
+                            "tips": [
+                                "选择傍晚时段，景色更佳",
+                                "购买官方票避免被骗"
+                            ],
+                            "estimated_cost": 160
+                        }
+                    },
+                    {
+                        "node_id": "d2_n4",
+                        "type": "transportation",
+                        "time": "15:30-16:30",
+                        "title": "返回南京南站",
+                        "transportation_detail": {
+                            "mode": "taxi",
+                            "departure": {
+                                "location": "夫子庙",
+                                "time": "15:30",
+                                "coordinates": {
+                                    "longitude": 118.79657,
+                                    "latitude": 32.02652
+                                }
+                            },
+                            "arrival": {
+                                "location": "南京南站",
+                                "time": "16:30",
+                                "coordinates": {
+                                    "longitude": 118.77807,
+                                    "latitude": 32.060255
+                                }
+                            },
+                            "description": "乘坐出租车，约15公里，车程30分钟",
+                            "estimated_cost": 50
+                        }
+                    }
+                ]
+            }
+        ],
+        "summary": {
+            "total_cost_actual": 1210,
+            "budget_remaining": 390,
+            "total_attractions": 4,
+            "total_distance_km": 40,
+            "accommodation_nights": 1,
+            "special_notes": [
+                "提前预约景点门票避免排队",
+                "注意控制餐饮预算",
+                "建议携带雨具，天气多变"
+            ]
+        }
+    }
+}

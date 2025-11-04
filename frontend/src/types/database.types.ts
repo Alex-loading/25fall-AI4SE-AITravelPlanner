@@ -12,7 +12,7 @@ export interface Database {
           start_date: string;
           end_date: string;
           user_id: string;
-          plan_data: Json;
+          plan_data: Json | null;
           created_at: string
         };
         Insert: {
@@ -22,7 +22,7 @@ export interface Database {
           start_date: string;
           end_date: string;
           user_id: string;
-          plan_data?: Json;
+          plan_data?: Json | null;
           created_at?: string
         };
         Update: {
@@ -32,7 +32,7 @@ export interface Database {
           start_date?: string;
           end_date?: string;
           user_id?: string;
-          plan_data?: Json;
+          plan_data?: Json | null;
           created_at?: string
         };
       };

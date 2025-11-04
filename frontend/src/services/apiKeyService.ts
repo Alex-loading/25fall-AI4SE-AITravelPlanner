@@ -294,3 +294,63 @@ export const getAmapApiKey = async (
     return { apiKey: null, error: String(error) };
   }
 };
+
+/**
+ * 保存高德地图安全密钥 (securityJsCode)
+ */
+export const saveAmapSecurityKey = async (
+  userId: string,
+  securityKey: string
+): Promise<{ success: boolean; error?: string }> => {
+  try {
+    const encodedKey = encodeApiKey(securityKey);
+
+    const { error } = await supabase
+      .from('profiles')
+      // @ts-ignore - Supabase type issue
+      .update({ amap_security_key: encodedKey })
+      .eq('id', userId);
+
+    if (error) {
+      console.error('保存高德地图安全密钥失败:', error);
+      return { success: false, error: error.message };
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error('保存高德地图安全密钥异常:', error);
+    return { success: false, error: String(error) };
+  }
+};
+
+/**
+ * 获取高德地图安全密钥 (securityJsCode)
+ */
+export const getAmapSecurityKey = async (
+  userId: string
+): Promise<{ securityKey: string | null; error?: string }> => {
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('amap_security_key')
+      .eq('id', userId)
+      .single();
+
+    if (error) {
+      console.error('获取高德地图安全密钥失败:', error);
+      return { securityKey: null, error: error.message };
+    }
+
+    // @ts-ignore - Supabase type issue
+    if (data && data.amap_security_key) {
+      // @ts-ignore - Supabase type issue
+      const decodedKey = decodeApiKey(data.amap_security_key);
+      return { securityKey: decodedKey };
+    }
+
+    return { securityKey: null };
+  } catch (error) {
+    console.error('获取高德地图安全密钥异常:', error);
+    return { securityKey: null, error: String(error) };
+  }
+};
