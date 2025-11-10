@@ -423,7 +423,8 @@ function SettingsPage() {
           description={
             <div>
               <p><strong>平台:</strong> {ALIBABA_BAILIAN_CONFIG.PLATFORM_NAME}</p>
-              <p><strong>App ID:</strong> {ALIBABA_BAILIAN_CONFIG.APP_ID}</p>
+              <p><strong>旅行计划 App ID:</strong> {ALIBABA_BAILIAN_CONFIG.APP_ID}</p>
+              <p><strong>对话助手 App ID:</strong> {ALIBABA_BAILIAN_CONFIG.CHAT_APP_ID || '未配置'}</p>
               <p style={{ marginBottom: 0 }}><strong>状态:</strong> {hasApiKey ? '✅ 已配置' : '❌ 未配置'}</p>
             </div>
           }

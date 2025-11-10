@@ -93,8 +93,10 @@ export const validateApiKey = (apiKey: string): boolean => {
  */
 export const ALIBABA_BAILIAN_CONFIG = {
   APP_ID: 'ec0316aff795410fa658573aee909eaa',
+  CHAT_APP_ID: 'a071caa820f940f0858fe2b54fec4121',
   PLATFORM_NAME: '阿里百炼',
-  API_ENDPOINT: 'https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation'
+  API_ENDPOINT: 'https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation',
+  APP_API_BASE: 'https://dashscope.aliyuncs.com/api/v1/apps'
 };
 
 /**

@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { initXfyunService } from '../services/xfyunService';
 import { getXunfeiConfig } from '../services/apiKeyService';
-import { generateStructuredTravelPlan } from '../services/alibabaService';
+import { generateStructuredTravelPlan, callAlibabaBailianModelAPI } from '../services/alibabaService';
 import { supabase, type Inserts } from '../services/supabase';
 import { useAuthStore } from '../stores/authStore';
 import type { Database } from '../types/database.types';
@@ -115,52 +115,83 @@ function CreatePlanPage() {
     }
   };
 
-  // 解析语音识别文本并填充表单
-  const parseVoiceInput = (text: string) => {
-    // 简单的文本解析逻辑
-    const formValues: any = {};
-
-    // 提取出发地
-    const originMatch = text.match(/(?:从|出发地|从哪里|哪里出发)([^去到，,。\s]+)/);
-    if (originMatch) {
-      formValues.origin = originMatch[1];
+  // 使用大模型解析语音识别文本并填充表单
+  const parseVoiceInput = async (text: string) => {
+    if (!user) {
+      message.error('请先登录');
+      return;
     }
 
-    // 提取目的地
-    const destMatch = text.match(/(?:去|到|想去)([^，,。\s]+)/);
-    if (destMatch) {
-      formValues.destination = destMatch[1];
-    }
+    try {
+      message.loading({ content: '正在智能识别旅行信息...', key: 'parsing', duration: 0 });
 
-    // 提取天数
-    const daysMatch = text.match(/(\d+)\s*天/);
-    if (daysMatch) {
-      formValues.total_days = parseInt(daysMatch[1]);
-    }
+      // 使用模型API进行信息提取（更快速、更准确）
+      const systemPrompt = `你是一个旅行信息提取助手。请从用户的旅行需求描述中提取关键信息，并以JSON格式返回。
+如果某个字段无法从文本中提取，请设置为null。今天是${dayjs().format('YYYY-MM-DD')}，推断用户的出发日期时请考虑这一点，若用户未提供出发时间，请设置为明天。
+严格按照以下JSON格式输出，不要包含任何其他文字：
+{
+  "origin": "出发地（城市名称）",
+  "destination": "目的地（城市或国家名称）",
+  "departure_date": "出发日期（YYYY-MM-DD）",
+  "total_days": 天数（整数），
+  "budget": 预算（人民币元，整数，如果提到万元请转换为元），
+  "travelers_count": 同行人数（整数），
+  "preferences": "旅行偏好和备注（提取用户的兴趣点、要求等）"
+}`;
 
-    // 提取预算
-    const budgetMatch = text.match(/(?:预算|花费|费用)(?:大概|大约|约)?(\d+)(?:元|万)?/);
-    if (budgetMatch) {
-      let budget = parseInt(budgetMatch[1]);
-      if (text.includes('万')) {
-        budget = budget * 10000;
+      const userPrompt = `用户描述：${text}`;
+
+      const result = await callAlibabaBailianModelAPI(user.id, userPrompt, systemPrompt);
+
+      message.destroy('parsing');
+
+      if (!result.success || !result.data) {
+        throw new Error(result.error || '解析失败');
       }
-      formValues.budget = budget;
+
+      // 清理可能的markdown代码块
+      let jsonText = result.data.trim();
+      if (jsonText.startsWith('```json')) {
+        jsonText = jsonText.replace(/^```json\s*/, '').replace(/\s*```$/, '');
+      } else if (jsonText.startsWith('```')) {
+        jsonText = jsonText.replace(/^```\s*/, '').replace(/\s*```$/, '');
+      }
+
+      // 解析JSON
+      const formValues = JSON.parse(jsonText);
+
+      // 优先使用模型返回的出发日期；若无则尝试从原始文本中提取自然语言日期；仍无则默认明天
+      const parsedDate = (() => {
+        if (formValues.departure_date) {
+          // 模型可能返回 YYYY-MM-DD 或其他可解析格式
+          try {
+            return dayjs(formValues.departure_date);
+          } catch (e) {
+            // fallthrough
+          }
+        }
+
+        // 默认：明天
+        return dayjs().add(1, 'day');
+      })();
+
+      formValues.departure_date = parsedDate;
+
+      // 移除null值
+      Object.keys(formValues).forEach(key => {
+        if (formValues[key] === null) {
+          delete formValues[key];
+        }
+      });
+
+      form.setFieldsValue(formValues);
+      message.success('智能识别完成！已自动填充表单');
+
+    } catch (error) {
+      message.destroy('parsing');
+      console.error('解析语音输入失败:', error);
+      message.error('智能识别失败，请手动填写表单');
     }
-
-    // 提取人数
-    const peopleMatch = text.match(/(\d+)\s*(?:人|个人)/);
-    if (peopleMatch) {
-      formValues.travelers_count = parseInt(peopleMatch[1]);
-    }
-
-    // 提取偏好（剩余的描述性文本）
-    formValues.preferences = text;
-
-    // 设置默认出发日期为明天
-    formValues.departure_date = dayjs().add(1, 'day');
-
-    form.setFieldsValue(formValues);
   };
 
   // 通过语音输入生成行程
@@ -175,10 +206,8 @@ function CreatePlanPage() {
       return;
     }
 
-    // 解析语音文本
-    parseVoiceInput(recognizedText);
-
-    message.success('已自动填充表单，请检查并补充信息后生成行程');
+    // 解析语音文本（现在是异步的）
+    await parseVoiceInput(recognizedText);
   };
 
   // 保存旅行计划到数据库

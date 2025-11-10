@@ -36,16 +36,79 @@ export interface AlibabaBailianAppResponse {
   request_id: string;
 }
 
+export interface CallAlibabaAppOptions {
+  appId?: string;
+  parameters?: AlibabaBailianAppRequest['parameters'];
+  debug?: AlibabaBailianAppRequest['debug'];
+}
+
 /**
- * 调用阿里百炼应用 API（官方推荐方式）
+ * 调用阿里百炼聊天应用（前端可直接使用）
+ * 通过百炼应用封装模型能力以规避浏览器 CORS 限制
+ * @param userId 用户ID
+ * @param prompt 用户输入的提示词
+ * @param systemPrompt 系统提示词（可选）
+ * @returns 返回 API 响应结果
+ */
+export const callAlibabaBailianModelAPI = async (
+  userId: string,
+  prompt: string,
+  systemPrompt?: string
+): Promise<{ success: boolean; data?: string; error?: string }> => {
+  try {
+    const chatAppId = ALIBABA_BAILIAN_CONFIG.CHAT_APP_ID || ALIBABA_BAILIAN_CONFIG.APP_ID;
+
+    if (!chatAppId) {
+      return {
+        success: false,
+        error: '未配置聊天应用ID，请在 ALIBABA_BAILIAN_CONFIG.CHAT_APP_ID 中填写新的阿里百炼应用ID'
+      };
+    }
+
+    const promptSegments: string[] = [];
+    if (systemPrompt) {
+      promptSegments.push(`【系统指令】\n${systemPrompt}`);
+    }
+    promptSegments.push(`【用户提问】\n${prompt}`);
+
+    const composedPrompt = promptSegments.join('\n\n');
+
+    const result = await callAlibabaBailianAppAPI(userId, composedPrompt, {
+      appId: chatAppId,
+      parameters: {
+        result_format: 'text'
+      }
+    });
+
+    if (!result.success && !result.error) {
+      return {
+        success: false,
+        error: '调用聊天应用失败'
+      };
+    }
+
+    return result;
+  } catch (error) {
+    console.error('调用阿里百炼模型API异常:', error);
+    return {
+      success: false,
+      error: `调用失败: ${error instanceof Error ? error.message : String(error)}`
+    };
+  }
+};
+
+/**
+ * 调用阿里百炼应用 API（使用已配置的应用）
+ * 适合复杂的业务场景，如生成完整旅行计划
  * @param userId 用户ID
  * @param prompt 用户输入的提示词
  * @returns 返回 API 响应结果
  */
-export const callAlibabaBailianAPI = async (
+export async function callAlibabaBailianAppAPI(
   userId: string,
-  prompt: string
-): Promise<{ success: boolean; data?: string; error?: string }> => {
+  prompt: string,
+  options: CallAlibabaAppOptions = {}
+): Promise<{ success: boolean; data?: string; error?: string }> {
   try {
     // 获取用户的API Key
     const { apiKey, error: keyError } = await getAlibabaBailianApiKey(userId);
@@ -57,16 +120,24 @@ export const callAlibabaBailianAPI = async (
       };
     }
 
-    // 构建应用 API URL（使用应用 ID）
-    const url = `https://dashscope.aliyuncs.com/api/v1/apps/${ALIBABA_BAILIAN_CONFIG.APP_ID}/completion`;
+    const targetAppId = options.appId || ALIBABA_BAILIAN_CONFIG.APP_ID;
+
+    if (!targetAppId) {
+      return {
+        success: false,
+        error: '未配置应用ID，请联系管理员'
+      };
+    }
+
+    const url = `${ALIBABA_BAILIAN_CONFIG.APP_API_BASE}/${targetAppId}/completion`;
 
     // 构建请求体（按照官方格式）
     const requestBody: AlibabaBailianAppRequest = {
       input: {
         prompt: prompt
       },
-      parameters: {},
-      debug: {}
+      parameters: options.parameters ?? {},
+      debug: options.debug ?? {}
     };
 
     // 发送请求到阿里百炼应用 API
@@ -81,26 +152,26 @@ export const callAlibabaBailianAPI = async (
 
     if (!response.ok) {
       const errorText = await response.text();
-      console.error('阿里百炼API调用失败:', response.status, errorText);
+      console.error('阿里百炼应用API调用失败:', response.status, errorText);
       return {
         success: false,
-        error: `API调用失败 (${response.status}): ${errorText}`
+        error: `应用API调用失败 (${response.status}): ${errorText}`
       };
     }
 
     const result: AlibabaBailianAppResponse = await response.json();
 
     // 提取响应内容
-    const content = result.output?.text || '';
+    const content = (result.output?.text || '').trim();
 
     if (!content) {
       return {
         success: false,
-        error: '未能从API响应中提取内容'
+        error: '未能从应用API响应中提取内容'
       };
     }
 
-    console.log('✓ 百炼 API 调用成功, request_id:', result.request_id);
+    console.log('✓ 百炼应用 API 调用成功, request_id:', result.request_id, 'app_id:', targetAppId);
     if (result.usage?.models) {
       console.log('Token 使用:', result.usage.models);
     }
@@ -109,18 +180,23 @@ export const callAlibabaBailianAPI = async (
       success: true,
       data: content
     };
-
   } catch (error) {
-    console.error('调用阿里百炼API异常:', error);
+    console.error('调用阿里百炼应用API异常:', error);
     return {
       success: false,
       error: `调用失败: ${error instanceof Error ? error.message : String(error)}`
     };
   }
-};
+}
 
 /**
- * 生成旅行计划（示例应用）
+ * 兼容旧版本的调用方法，默认使用应用 API
+ * @deprecated 请使用 callAlibabaBailianAppAPI 或 callAlibabaBailianModelAPI
+ */
+export const callAlibabaBailianAPI = callAlibabaBailianAppAPI;
+
+/**
+ * 生成旅行计划（示例应用）- 使用应用API
  */
 export const generateTravelPlan = async (
   userId: string,
@@ -143,29 +219,24 @@ export const generateTravelPlan = async (
 
 请用清晰、友好的语言回复，使用Markdown格式组织内容。`;
 
-  return await callAlibabaBailianAPI(userId, prompt);
+  return await callAlibabaBailianAppAPI(userId, prompt);
 };
 
 /**
- * 智能问答（通用对话）
+ * 智能问答（通用对话）- 使用模型API
  */
 export const chatWithAssistant = async (
   userId: string,
   question: string,
   context?: string
 ): Promise<{ success: boolean; data?: string; error?: string }> => {
-  let prompt = question;
-
-  if (context) {
-    prompt = `${context}\n\n${question}`;
-  }
-
-  return await callAlibabaBailianAPI(userId, prompt);
+  return await callAlibabaBailianModelAPI(userId, question, context);
 };
 
 /**
  * 生成结构化旅行方案
  * 基于用户输入生成完整的JSON格式旅行计划
+ * 使用应用API（已配置旅行规划应用）
  */
 export const generateStructuredTravelPlan = async (
   userId: string,
@@ -176,7 +247,7 @@ export const generateStructuredTravelPlan = async (
   const fullPrompt = `出发地：${formData.origin}，目的地：${formData.destination}，出发日期：${formData.departure_date}，出行天数：${formData.total_days}天，预算：${formData.budget}元，同行人数：${formData.travelers_count}人${formData.preferences ? `，偏好和备注：${formData.preferences}` : '，'}请直接输出JSON格式的旅行计划，不要包含任何其他文字说明。`;
 
   try {
-    const result = await callAlibabaBailianAPI(userId, fullPrompt);
+    const result = await callAlibabaBailianAppAPI(userId, fullPrompt);
 
     if (!result.success || !result.data) {
       return {
