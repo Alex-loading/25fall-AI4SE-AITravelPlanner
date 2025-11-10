@@ -155,7 +155,7 @@ export const chatWithAssistant = async (
   context?: string
 ): Promise<{ success: boolean; data?: string; error?: string }> => {
   let prompt = question;
-  
+
   if (context) {
     prompt = `${context}\n\n${question}`;
   }
@@ -171,9 +171,9 @@ export const generateStructuredTravelPlan = async (
   userId: string,
   formData: CreatePlanFormData
 ): Promise<{ success: boolean; data?: TripPlanResponse; error?: string }> => {
-  
+
   // 构建完整的 prompt（包含 system 指令和 user 输入）
-  const fullPrompt = `目的地：${formData.destination}，出发日期：${formData.departure_date}，出行天数：${formData.total_days}天，预算：${formData.budget}元，同行人数：${formData.travelers_count}人${formData.preferences ? `，偏好和备注：${formData.preferences}` : '，'}请直接输出JSON格式的旅行计划，不要包含任何其他文字说明。`;
+  const fullPrompt = `出发地：${formData.origin}，目的地：${formData.destination}，出发日期：${formData.departure_date}，出行天数：${formData.total_days}天，预算：${formData.budget}元，同行人数：${formData.travelers_count}人${formData.preferences ? `，偏好和备注：${formData.preferences}` : '，'}请直接输出JSON格式的旅行计划，不要包含任何其他文字说明。`;
 
   try {
     const result = await callAlibabaBailianAPI(userId, fullPrompt);
@@ -187,7 +187,7 @@ export const generateStructuredTravelPlan = async (
 
     // 清理可能的markdown代码块标记
     let jsonText = result.data.trim();
-    
+
     // 移除可能的markdown代码块
     if (jsonText.startsWith('```json')) {
       jsonText = jsonText.replace(/^```json\s*/, '').replace(/\s*```$/, '');
@@ -198,7 +198,7 @@ export const generateStructuredTravelPlan = async (
     // 解析JSON
     try {
       const planData: TripPlanResponse = JSON.parse(jsonText);
-      
+
       // 验证数据结构
       if (!planData.trip_plan || !planData.trip_plan.meta_info || !planData.trip_plan.daily_itinerary) {
         return {

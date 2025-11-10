@@ -12,8 +12,13 @@ export interface Database {
           start_date: string;
           end_date: string;
           user_id: string;
+          total_budget: number | null;
+          travelers_count: number | null;
           plan_data: Json | null;
-          created_at: string
+          status: string | null;
+          is_public: boolean | null;
+          created_at: string;
+          updated_at: string
         };
         Insert: {
           id?: string;
@@ -22,8 +27,13 @@ export interface Database {
           start_date: string;
           end_date: string;
           user_id: string;
+          total_budget?: number | null;
+          travelers_count?: number | null;
           plan_data?: Json | null;
-          created_at?: string
+          status?: string | null;
+          is_public?: boolean | null;
+          created_at?: string;
+          updated_at?: string
         };
         Update: {
           id?: string;
@@ -32,8 +42,13 @@ export interface Database {
           start_date?: string;
           end_date?: string;
           user_id?: string;
+          total_budget?: number | null;
+          travelers_count?: number | null;
           plan_data?: Json | null;
-          created_at?: string
+          status?: string | null;
+          is_public?: boolean | null;
+          created_at?: string;
+          updated_at?: string
         };
       };
       profiles: {
@@ -79,7 +94,11 @@ export interface Database {
           amount: number;
           category: string;
           description: string | null;
-          created_at: string
+          expense_date: string | null;
+          location: string | null;
+          receipt_url: string | null;
+          created_at: string;
+          updated_at: string
         };
         Insert: {
           id?: string;
@@ -88,7 +107,11 @@ export interface Database {
           amount: number;
           category: string;
           description?: string | null;
-          created_at?: string
+          expense_date?: string | null;
+          location?: string | null;
+          receipt_url?: string | null;
+          created_at?: string;
+          updated_at?: string
         };
         Update: {
           id?: string;
@@ -97,7 +120,11 @@ export interface Database {
           amount?: number;
           category?: string;
           description?: string | null;
-          created_at?: string
+          expense_date?: string | null;
+          location?: string | null;
+          receipt_url?: string | null;
+          created_at?: string;
+          updated_at?: string
         };
       };
     };

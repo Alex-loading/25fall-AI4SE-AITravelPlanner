@@ -6,6 +6,7 @@ import CreatePlanPage from './pages/CreatePlan';
 import PlanDetailPage from './pages/PlanDetail';
 import BudgetPage from './pages/Budget';
 import SettingsPage from './pages/Settings';
+import HistoryPage from './pages/History';
 import React, { useEffect } from 'react';
 import { useAuthStore } from './stores/authStore';
 
@@ -52,6 +53,7 @@ function App() {
         >
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="history" element={<HistoryPage />} />
           <Route path="create" element={<CreatePlanPage />} />
           <Route path="itinerary/:id" element={<PlanDetailPage />} />
           <Route path="budget" element={<BudgetPage />} />

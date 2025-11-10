@@ -120,6 +120,12 @@ function CreatePlanPage() {
     // 简单的文本解析逻辑
     const formValues: any = {};
 
+    // 提取出发地
+    const originMatch = text.match(/(?:从|出发地|从哪里|哪里出发)([^去到，,。\s]+)/);
+    if (originMatch) {
+      formValues.origin = originMatch[1];
+    }
+
     // 提取目的地
     const destMatch = text.match(/(?:去|到|想去)([^，,。\s]+)/);
     if (destMatch) {
@@ -196,6 +202,8 @@ function CreatePlanPage() {
       destination: meta_info.destination,
       start_date: meta_info.departure_date,
       end_date: endDate.toISOString().split('T')[0],
+      total_budget: meta_info.budget?.total || 0,
+      travelers_count: meta_info.travelers?.count || 1,
       plan_data: planData as any
     };
 
@@ -226,6 +234,7 @@ function CreatePlanPage() {
     try {
       // 构建表单数据
       const formData: CreatePlanFormData = {
+        origin: values.origin,
         destination: values.destination,
         departure_date: values.departure_date.format('YYYY-MM-DD'),
         total_days: values.total_days,
@@ -267,7 +276,15 @@ function CreatePlanPage() {
 
   return (
     <div>
-      <Typography.Title level={4}>✨ 创建旅行行程</Typography.Title>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+        <Typography.Title level={4} style={{ margin: 0 }}>✨ 创建旅行行程</Typography.Title>
+        <Button
+          onClick={() => navigate('/dashboard')}
+          disabled={isGenerating}
+        >
+          返回首页
+        </Button>
+      </div>
       <Typography.Paragraph type="secondary">支持语音输入与表单输入</Typography.Paragraph>
 
       <Card style={{ marginBottom: 16 }} className="proto-panel">
@@ -283,7 +300,7 @@ function CreatePlanPage() {
             {isRecording
               ? '正在录音中，点击停止...'
               : xfyunService
-                ? '点击开始语音输入 | 示例：我想去日本，5天，预算1万元，喜欢美食和动漫，带孩子'
+                ? '点击开始语音输入 | 示例：我从北京出发，想去日本，5天，预算1万元，喜欢美食和动漫，带孩子'
                 : '语音识别服务未配置，请在设置中配置科大讯飞 API'
             }
           </div>
@@ -358,6 +375,15 @@ function CreatePlanPage() {
           }}
         >
           <Row gutter={16}>
+            <Col xs={24} md={8}>
+              <Form.Item
+                label="📍 出发地"
+                name="origin"
+                rules={[{ required: true, message: '请输入出发地' }]}
+              >
+                <Input placeholder="例如：北京" disabled={isGenerating} />
+              </Form.Item>
+            </Col>
             <Col xs={24} md={8}>
               <Form.Item
                 label="🎯 目的地"

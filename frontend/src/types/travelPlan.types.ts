@@ -168,6 +168,7 @@ export interface TripPlanResponse {
 
 // 创建计划的表单数据
 export interface CreatePlanFormData {
+  origin: string;
   destination: string;
   departure_date: string;
   total_days: number;
