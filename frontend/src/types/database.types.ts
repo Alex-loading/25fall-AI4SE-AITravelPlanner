@@ -48,7 +48,7 @@ export interface Database {
           status?: string | null;
           is_public?: boolean | null;
           created_at?: string;
-          updated_at?: string
+          updated_at?: string;
         };
       };
       profiles: {

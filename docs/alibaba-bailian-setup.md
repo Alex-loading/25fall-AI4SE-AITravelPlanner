@@ -8,6 +8,7 @@
 
 - **平台名称**: 阿里百炼
 - **App ID**: `ec0316aff795410fa658573aee909eaa` (已固定配置)
+- **对话助手 App ID**: 请在 `frontend/src/services/apiKeyService.ts` 的 `ALIBABA_BAILIAN_CONFIG.CHAT_APP_ID` 中填写
 - **需要配置**: App Key (API Key)
 
 ## 配置步骤
@@ -19,7 +20,14 @@
 3. 进入控制台，找到对应的应用
 4. 复制您的 **App Key**
 
-### 2. 在系统中配置 API Key
+### 2. 创建对话助手应用（新）
+
+1. 在百炼控制台中点击 **创建应用**，选择「通用对话」或等效模版
+2. 勾选需要的模型（推荐与旅行计划一致的 Qwen 系列）
+3. 在应用详情页复制 **App ID**，填入 `frontend/src/services/apiKeyService.ts` 中的 `ALIBABA_BAILIAN_CONFIG.CHAT_APP_ID`
+4. 如需隔离环境，可创建测试与生产两个应用，并在对应分支调整 App ID
+
+### 3. 在系统中配置 API Key
 
 1. 登录旅游助手系统
 2. 进入 **设置** 页面
@@ -27,7 +35,7 @@
 4. 在 "阿里百炼 API Key (App Key)" 输入框中输入您的 App Key
 5. 点击 **保存API Key** 按钮
 
-### 3. 验证配置
+### 4. 验证配置
 
 配置成功后，您会看到：
 - ✅ 成功提示消息
@@ -60,7 +68,7 @@ ADD COLUMN IF NOT EXISTS alibaba_bailian_api_key TEXT;
 提供以下API调用功能：
 - `callAlibabaBailianAPI()` - 通用LLM API调用
 - `generateTravelPlan()` - 生成旅行计划
-- `chatWithAssistant()` - AI对话助手
+- `chatWithAssistant()` - AI对话助手（使用 `CHAT_APP_ID` 配置的新应用）
 
 ### 使用示例
 

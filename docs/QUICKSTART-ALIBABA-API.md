@@ -72,6 +72,7 @@ if (result.success) {
 
 ### 阿里百炼（LLM服务）
 - **App ID**: `ec0316aff795410fa658573aee909eaa` (已固定)
+- **对话助手 App ID**: 请在 `frontend/src/services/apiKeyService.ts` 中的 `ALIBABA_BAILIAN_CONFIG.CHAT_APP_ID` 填写
 - **需要配置**: App Key
 - **用途**: 生成旅行计划、AI对话助手
 

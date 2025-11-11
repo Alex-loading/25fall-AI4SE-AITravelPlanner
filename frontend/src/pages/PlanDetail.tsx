@@ -1,7 +1,7 @@
 import { Button, Card, Typography, Tag, Divider, Descriptions, Spin, Alert, message, Empty, Tabs } from 'antd';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { supabase } from '../services/supabase';
+import { supabase, type Updates } from '../services/supabase';
 import { useAuthStore } from '../stores/authStore';
 import type { Database } from '../types/database.types';
 import type { TripPlanResponse, DailyItinerary, ItineraryNode } from '../types/travelPlan.types';
@@ -226,6 +226,39 @@ function PlanDetailPage() {
       setError(err instanceof Error ? err.message : '加载失败');
     } finally {
       setLoading(false);
+    }
+  };
+
+  // 处理状态变更
+  const handleStatusChange = async (newStatus: string) => {
+    if (!id || !user) {
+      message.error('无法更新状态');
+      return;
+    }
+
+    try {
+      // @ts-ignore - Supabase type issue
+      const { error: updateError } = await supabase
+        .from('travel_plans')
+        // @ts-ignore - Supabase type issue
+        .update({
+          status: newStatus,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', id)
+        .eq('user_id', user.id);
+
+      if (updateError) {
+        throw updateError;
+      }
+
+      message.success('状态更新成功');
+
+      // 重新加载数据以更新UI
+      await loadPlanData();
+    } catch (err) {
+      console.error('更新状态失败:', err);
+      message.error(err instanceof Error ? err.message : '更新状态失败');
     }
   };
 
@@ -1249,18 +1282,78 @@ function PlanDetailPage() {
         )}
       </Card>
 
-      {/* 操作按钮 */}
-      <div style={{ textAlign: 'center' }}>
-        <Button type="primary" size="large" style={{ marginRight: 12 }}>
-          📤 导出行程
-        </Button>
-        <Button size="large" style={{ marginRight: 12 }}>
-          🔗 分享
-        </Button>
-        <Button onClick={() => navigate('/dashboard')}>
-          返回首页
-        </Button>
-      </div>
+      {/* 状态流转按钮 */}
+      <Card title="📋 行程状态管理" style={{ marginBottom: 16 }}>
+        <div style={{ marginBottom: 16 }}>
+          <Text strong>当前状态：</Text>
+          <Tag
+            color={
+              planInfo?.status === 'planning' ? 'blue' :
+                planInfo?.status === 'confirmed' ? 'green' :
+                  planInfo?.status === 'ongoing' ? 'orange' :
+                    planInfo?.status === 'completed' ? 'purple' :
+                      planInfo?.status === 'cancelled' ? 'red' : 'default'
+            }
+            style={{ marginLeft: 8, fontSize: 14, padding: '4px 12px' }}
+          >
+            {
+              planInfo?.status === 'planning' ? '规划中' :
+                planInfo?.status === 'confirmed' ? '已确认' :
+                  planInfo?.status === 'ongoing' ? '进行中' :
+                    planInfo?.status === 'completed' ? '已完成' :
+                      planInfo?.status === 'cancelled' ? '已取消' : '未知'
+            }
+          </Tag>
+        </div>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          {planInfo?.status === 'planning' && (
+            <>
+              <Button type="primary" onClick={() => handleStatusChange('confirmed')}>
+                ✓ 确认行程
+              </Button>
+              <Button danger onClick={() => handleStatusChange('cancelled')}>
+                ✕ 取消行程
+              </Button>
+            </>
+          )}
+          {planInfo?.status === 'confirmed' && (
+            <>
+              <Button type="primary" onClick={() => handleStatusChange('ongoing')}>
+                🚀 开始旅行
+              </Button>
+              <Button onClick={() => handleStatusChange('planning')}>
+                ← 返回规划中
+              </Button>
+              <Button danger onClick={() => handleStatusChange('cancelled')}>
+                ✕ 取消行程
+              </Button>
+            </>
+          )}
+          {planInfo?.status === 'ongoing' && (
+            <>
+              <Button type="primary" onClick={() => handleStatusChange('completed')}>
+                ✓ 完成旅行
+              </Button>
+              <Button onClick={() => handleStatusChange('confirmed')}>
+                ← 返回已确认
+              </Button>
+            </>
+          )}
+          {planInfo?.status === 'completed' && (
+            <Button onClick={() => handleStatusChange('ongoing')}>
+              ← 返回进行中
+            </Button>
+          )}
+          {planInfo?.status === 'cancelled' && (
+            <Button type="primary" onClick={() => handleStatusChange('planning')}>
+              � 重新激活
+            </Button>
+          )}
+          <Button onClick={() => navigate('/dashboard')}>
+            返回首页
+          </Button>
+        </div>
+      </Card>
     </div>
   );
 }
