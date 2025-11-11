@@ -1,16 +1,17 @@
-import { Button, Card, Typography, Tag, Divider, Descriptions, Spin, Alert, message, Empty, Tabs } from 'antd';
+import { Button, Card, Typography, Tag, Divider, Descriptions, Spin, Alert, message, Empty, Tabs, Row, Col, Progress, Statistic } from 'antd';
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase, type Updates } from '../services/supabase';
 import { useAuthStore } from '../stores/authStore';
 import type { Database } from '../types/database.types';
 import type { TripPlanResponse, DailyItinerary, ItineraryNode } from '../types/travelPlan.types';
-import { EnvironmentOutlined } from '@ant-design/icons';
+import { EnvironmentOutlined, TrophyOutlined, CheckCircleOutlined, DollarOutlined } from '@ant-design/icons';
 import { getAmapApiKey, getAmapSecurityKey } from '../services/apiKeyService';
 
 const { Title, Text } = Typography;
 
 type TravelPlanRow = Database['public']['Tables']['travel_plans']['Row'];
+type ExpenseRow = Database['public']['Tables']['expenses']['Row'];
 
 declare global {
   interface Window {
@@ -164,6 +165,7 @@ function PlanDetailPage() {
   const [mapKeyMissing, setMapKeyMissing] = useState(false);
   const [mapMarkerCount, setMapMarkerCount] = useState(0);
   const [mapReady, setMapReady] = useState(false);
+  const [expenses, setExpenses] = useState<ExpenseRow[]>([]);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<any>(null);
   const amapLibRef = useRef<any>(null);
@@ -184,6 +186,7 @@ function PlanDetailPage() {
     }
 
     loadPlanData();
+    loadExpenses();
   }, [id, user]);
 
   useEffect(() => {
@@ -226,6 +229,29 @@ function PlanDetailPage() {
       setError(err instanceof Error ? err.message : '加载失败');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadExpenses = async () => {
+    if (!id || !user) return;
+
+    try {
+      // @ts-ignore - Supabase type issue
+      const { data, error } = await supabase
+        .from('expenses')
+        .select('*')
+        .eq('plan_id', id)
+        .eq('user_id', user.id)
+        .order('expense_date', { ascending: false });
+
+      if (error) {
+        console.error('加载费用记录失败:', error);
+        return;
+      }
+
+      setExpenses(data || []);
+    } catch (err) {
+      console.error('加载费用记录异常:', err);
     }
   };
 
@@ -1281,6 +1307,143 @@ function PlanDetailPage() {
           </>
         )}
       </Card>
+
+      {/* 行程完成报告 - 仅在状态为已完成时显示 */}
+      {planInfo?.status === 'completed' && (
+        <Card
+          title={
+            <span>
+              <TrophyOutlined style={{ marginRight: 8, color: '#faad14' }} />
+              行程完成报告
+            </span>
+          }
+          style={{ marginBottom: 16, background: 'linear-gradient(135deg, #fff9e6 0%, #fff 100%)' }}
+        >
+          <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+            <Col span={8}>
+              <Card>
+                <Statistic
+                  title="行程天数"
+                  value={meta_info.total_days}
+                  suffix="天"
+                  prefix={<CheckCircleOutlined style={{ color: '#52c41a' }} />}
+                  valueStyle={{ color: '#52c41a' }}
+                />
+              </Card>
+            </Col>
+            <Col span={8}>
+              <Card>
+                <Statistic
+                  title="完成景点"
+                  value={summary.total_attractions || 0}
+                  suffix="个"
+                  prefix={<EnvironmentOutlined style={{ color: '#1890ff' }} />}
+                  valueStyle={{ color: '#1890ff' }}
+                />
+              </Card>
+            </Col>
+            <Col span={8}>
+              <Card>
+                <Statistic
+                  title="消费记录"
+                  value={expenses.length}
+                  suffix="条"
+                  prefix={<DollarOutlined style={{ color: '#fa8c16' }} />}
+                  valueStyle={{ color: '#fa8c16' }}
+                />
+              </Card>
+            </Col>
+          </Row>
+
+          {/* 实际费用对比 */}
+          <Card title="💰 费用对比分析" size="small" style={{ marginBottom: 16 }}>
+            <Row gutter={16}>
+              <Col span={12}>
+                <div style={{ marginBottom: 16 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                    <Text>预算总额</Text>
+                    <Text strong>¥{meta_info.budget.total}</Text>
+                  </div>
+                  {(() => {
+                    const totalExpense = expenses.reduce((sum, exp) => sum + Number(exp.amount), 0);
+                    const remaining = meta_info.budget.total - totalExpense;
+                    const usagePercent = meta_info.budget.total > 0
+                      ? ((totalExpense / meta_info.budget.total) * 100)
+                      : 0;
+
+                    return (
+                      <>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                          <Text>实际花费</Text>
+                          <Text strong style={{ color: '#f5222d' }}>¥{totalExpense.toFixed(2)}</Text>
+                        </div>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
+                          <Text>剩余预算</Text>
+                          <Text strong style={{ color: remaining >= 0 ? '#52c41a' : '#f5222d' }}>
+                            ¥{remaining.toFixed(2)}
+                          </Text>
+                        </div>
+                        <Progress
+                          percent={Number(usagePercent.toFixed(1))}
+                          strokeColor={
+                            usagePercent > 100 ? '#f5222d' :
+                              usagePercent > 80 ? '#faad14' : '#52c41a'
+                          }
+                          status={usagePercent > 100 ? 'exception' : 'success'}
+                        />
+                      </>
+                    );
+                  })()}
+                </div>
+              </Col>
+              <Col span={12}>
+                <Text strong style={{ display: 'block', marginBottom: 12 }}>分类支出统计</Text>
+                {(() => {
+                  const categoryMap: { [key: string]: { label: string; total: number } } = {
+                    transportation: { label: '交通', total: 0 },
+                    accommodation: { label: '住宿', total: 0 },
+                    dining: { label: '餐饮', total: 0 },
+                    tickets: { label: '门票', total: 0 },
+                    shopping: { label: '购物', total: 0 },
+                    other: { label: '其他', total: 0 }
+                  };
+
+                  expenses.forEach(exp => {
+                    if (categoryMap[exp.category]) {
+                      categoryMap[exp.category].total += Number(exp.amount);
+                    }
+                  });
+
+                  return Object.entries(categoryMap)
+                    .filter(([_, data]) => data.total > 0)
+                    .map(([key, data]) => (
+                      <div key={key} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
+                        <Text type="secondary">{data.label}</Text>
+                        <Text>¥{data.total.toFixed(2)}</Text>
+                      </div>
+                    ));
+                })()}
+              </Col>
+            </Row>
+          </Card>
+
+          {/* 旅行回顾 */}
+          <Alert
+            message="🎉 恭喜完成此次旅行！"
+            description={
+              <div style={{ marginTop: 8 }}>
+                <p>在这 {meta_info.total_days} 天的旅程中，你游览了 {summary.total_attractions || 0} 个精彩景点，
+                  记录了 {expenses.length} 笔消费明细，留下了美好的回忆。</p>
+                <p style={{ marginBottom: 0 }}>
+                  希望这次旅行带给你愉快的体验，期待下一次的精彩旅程！✈️
+                </p>
+              </div>
+            }
+            type="success"
+            showIcon
+          />
+        </Card>
+      )}
 
       {/* 状态流转按钮 */}
       <Card title="📋 行程状态管理" style={{ marginBottom: 16 }}>
