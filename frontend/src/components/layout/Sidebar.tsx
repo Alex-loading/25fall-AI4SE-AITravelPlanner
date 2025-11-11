@@ -17,7 +17,6 @@ function Sidebar() {
 
   return (
     <div>
-      <div className="proto-sider__brand">AI Trip Planner</div>
       <Menu
         mode="inline"
         selectedKeys={[pathname]}

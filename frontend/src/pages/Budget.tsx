@@ -322,7 +322,10 @@ function BudgetPage() {
 
   return (
     <div>
-      <Title level={3}>💰 费用管理</Title>
+      <div style={{ marginBottom: 16 }}>
+        <Typography.Title level={4}>💰 费用管理</Typography.Title>
+        <Typography.Paragraph type="secondary">管理您的旅行费用</Typography.Paragraph>
+      </div>
 
       {/* 选择行程 */}
       <Card style={{ marginBottom: 16 }}>

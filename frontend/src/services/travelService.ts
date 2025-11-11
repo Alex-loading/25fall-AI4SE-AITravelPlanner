@@ -126,9 +126,9 @@ export const travelService = {
    * @returns 更新后的计划
    */
   async updatePlan(id: string, updates: UpdatePlanInput) {
-    // @ts-ignore - Supabase类型推导问题
     const { data, error } = await supabase
       .from('travel_plans')
+      // @ts-expect-error - Supabase类型推导问题
       .update(updates as any)
       .eq('id', id)
       .select()
@@ -277,9 +277,9 @@ export const expenseService = {
    * @returns 更新后的费用记录
    */
   async updateExpense(id: string, updates: Partial<Expense>) {
-    // @ts-ignore - Supabase类型推导问题
     const { data, error } = await supabase
       .from('expenses')
+      // @ts-expect-error - Supabase类型推导问题
       .update(updates as any)
       .eq('id', id)
       .select()
