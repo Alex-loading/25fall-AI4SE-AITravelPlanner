@@ -3,8 +3,23 @@
 -- ============================================
 -- 请在 Supabase Dashboard 的 SQL Editor 中执行此脚本
 
--- 0. 如果 profiles 表已存在，添加新字段
--- 为已存在的表添加旅行偏好字段（如果字段不存在）
+-- 0. 创建 profiles 表（如果不存在）
+CREATE TABLE IF NOT EXISTS public.profiles (
+  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  username TEXT,
+  phone TEXT,
+  travel_themes TEXT[], -- 旅行主题偏好（数组）
+  travel_pace TEXT, -- 旅行节奏偏好：relaxed(悠闲), moderate(适中), packed(紧凑)
+  api_keys_encrypted TEXT,
+  alibaba_bailian_api_key TEXT, -- 阿里百炼 API Key
+  xunfei_api_key TEXT, -- 科大讯飞语音识别 API Key (已废弃，兼容旧版本)
+  xunfei_config TEXT, -- 科大讯飞完整配置 (新版本: appId, apiKey, apiSecret)
+  amap_api_key TEXT, -- 高德地图 API Key
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- 1. 如果 profiles 表已存在，补齐新字段（兼容历史版本）
 DO $$ 
 BEGIN
   -- 添加 travel_themes 字段
@@ -67,22 +82,6 @@ BEGIN
     ALTER TABLE public.profiles ADD COLUMN amap_api_key TEXT;
   END IF;
 END $$;
-
--- 1. 创建 profiles 表（如果不存在）
-CREATE TABLE IF NOT EXISTS public.profiles (
-  id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
-  username TEXT,
-  phone TEXT,
-  travel_themes TEXT[], -- 旅行主题偏好（数组）
-  travel_pace TEXT, -- 旅行节奏偏好：relaxed(悠闲), moderate(适中), packed(紧凑)
-  api_keys_encrypted TEXT,
-  alibaba_bailian_api_key TEXT, -- 阿里百炼 API Key
-  xunfei_api_key TEXT, -- 科大讯飞语音识别 API Key (已废弃，兼容旧版本)
-  xunfei_config TEXT, -- 科大讯飞完整配置 (新版本: appId, apiKey, apiSecret)
-  amap_api_key TEXT, -- 高德地图 API Key
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
 
 -- 2. 启用 Row Level Security (RLS)
 ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;

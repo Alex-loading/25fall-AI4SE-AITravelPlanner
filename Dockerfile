@@ -1,5 +1,9 @@
+# 可覆盖基础镜像，便于在 Docker Hub 不稳定时切换镜像源
+ARG NODE_IMAGE=node:18-alpine
+ARG NGINX_IMAGE=nginx:alpine
+
 # 多阶段构建 - 构建阶段
-FROM node:18-alpine AS builder
+FROM ${NODE_IMAGE} AS builder
 
 # 设置工作目录
 WORKDIR /app
@@ -25,7 +29,7 @@ ENV VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY
 RUN npm run build
 
 # 生产阶段 - 使用 Nginx 提供静态文件
-FROM nginx:alpine
+FROM ${NGINX_IMAGE}
 
 # 复制自定义 Nginx 配置
 COPY nginx.conf /etc/nginx/conf.d/default.conf

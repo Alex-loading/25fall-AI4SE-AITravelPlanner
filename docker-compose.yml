@@ -1,11 +1,12 @@
-version: '3.8'
-
 services:
   ai-travel-planner:
+    image: ai-travel-planner:local
     build:
       context: .
       dockerfile: Dockerfile
       args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:18-alpine}
+        NGINX_IMAGE: ${NGINX_IMAGE:-nginx:alpine}
         # 只需配置 Supabase，其他 API key 由用户在界面输入
         VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
         VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
